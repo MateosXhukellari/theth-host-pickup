@@ -13,12 +13,15 @@
 - [x] #10 README table and change list updated
 - [ ] #10 Open decision for the user: keep step 1 = own host's arrangement, or make the neighbour its own step as in the TeDera order
 
-## Sot pivot (12 Dec, buildathon ends 19:00)
-- [ ] P1 map-first home + town pages
-- [ ] P1 live furgon board
-- [ ] P1 reporter view: voice/text → AI extraction → confirm/edit → publish
-- [ ] P1 seat reservation, driver accept/decline/cancel, next-departure suggestion
-- [ ] P1 tourist languages, demo mode, labelled demo data
-- [ ] P2 roads, fair prices
-- [ ] P3 ask locals, local picks
-- [ ] README, pitch line, tests, browser run of the demo story
+## Live-Albania pivot (12 Dec, demo-ready 16:00, ends 19:00)
+- [x] P1 3D map home (MapLibre) + town pages
+- [x] P1 live furgon board
+- [x] P1 reporter view: voice/text → AI extraction → confirm/edit → publish
+- [x] P1 seat reservation, driver accept/decline/cancel, next-departure suggestion
+- [x] P1 tourist languages, demo mode, labelled demo data
+- [x] P2 roads, fair prices
+- [x] P3 ask locals, local picks
+- [x] Tests, browser run of the demo story
+- [ ] New logo (pin mark in header + favicon, full logo on About and home): waits on the user uploading the file
+- [ ] DEMO_RESET_PASSCODE secret: waits on the user; needed to refresh departure times before the pitch
+- [ ] Not done: person on two real phones; native read of Albanian UI text

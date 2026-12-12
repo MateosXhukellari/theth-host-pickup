@@ -83,3 +83,8 @@ Common findings:
   and no duplicate realtime subscription.
 - "Just landed" highlights come from `useArrivals` (keys that appear after first render): items
   already on screen at load must never pulse, and reduced motion gets a still outline.
+
+## Live Albania ("Sot")
+
+- The app name is Mikpritësi; "Sot" only names the live-reports code (`sot*.ts`,
+  `components/sot/`). Its rules are in `src/lib/AGENTS.md` and `src/components/sot/AGENTS.md`.
