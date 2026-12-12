@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, BadgeCheck, Bus, Mic } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Bus, MessageCircle, Mic } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { BrandLogo, DemoBadge } from "@/components/mikpritesi/brand";
@@ -93,6 +93,17 @@ function About() {
           Questions are answered only from current reports, each one cited with its age. With no
           report the answer is "No local report yet", and the question goes to the reporters.
         </p>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-2xl font-semibold">Travel guide chat</h2>
+        <ul className="space-y-3">
+          <Point icon={<MessageCircle />} title="Ask the guide">
+            A chat guide for trails, what to pack, cash and local customs. For anything that changes
+            by the day (furgon times, roads, prices) it sends you to the live reports instead of
+            guessing. Tap the chat bubble on the main screen.
+          </Point>
+        </ul>
       </section>
 
       <section className="space-y-3">

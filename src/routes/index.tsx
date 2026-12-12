@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { z } from "zod";
 
 import { DemoStage } from "@/components/mikpritesi/demo-stage";
+import { TouristChat } from "@/components/mikpritesi/tourist-chat";
 import { ViewToggle } from "@/components/mikpritesi/view-toggle";
 import { ReporterView } from "@/components/sot/reporter-view";
 import { TouristHome, type TouristPatch } from "@/components/sot/tourist-home";
@@ -102,6 +103,7 @@ function Index() {
     />
   );
   const reporter = <ReporterView data={data} guesthouses={guesthouses} />;
+  const showChat = mode === "tourist" || mode === "demo";
 
   return (
     <>
@@ -110,6 +112,13 @@ function Index() {
         <DemoStage tourist={tourist} host={reporter} />
       ) : (
         <main className="mx-auto max-w-xl px-4 py-6">{mode === "host" ? reporter : tourist}</main>
+      )}
+      {showChat && (
+        <TouristChat
+          guesthouses={guesthouses}
+          hasActiveRequest={isRequestId(search.request)}
+          requestStatus={isRequestId(search.request) ? "active" : undefined}
+        />
       )}
     </>
   );
