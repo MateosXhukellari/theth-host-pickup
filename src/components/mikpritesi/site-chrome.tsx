@@ -33,10 +33,10 @@ export function SiteHeader() {
           <BrandMark className="shrink-0" />
           <span className="min-w-0">
             <span className="block truncate font-display text-xl leading-tight font-semibold">
-              Mikpritësi
+              Sot
             </span>
             <span className="block truncate text-sm text-muted-foreground">
-              Your host gets you there
+              Albania, as it is today
             </span>
           </span>
         </Link>
@@ -62,7 +62,7 @@ export function SiteHeader() {
           className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-border px-4 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
           activeProps={{ className: "bg-accent" }}
         >
-          About / Pilot
+          About
         </Link>
       </div>
     </header>
@@ -73,14 +73,16 @@ export function SiteFooter() {
   return (
     <footer className="mt-12 border-t border-border bg-secondary">
       <div className="mx-auto max-w-xl space-y-3 px-4 py-8 text-sm">
-        <p lang="sq" className="font-display text-base leading-snug text-foreground">
-          Nuk po ndërtojmë një Uber për fshatin. Po e ndihmojmë mikpritësin ta presë mysafirin që në
-          ndalesën e autobusit.
+        <p className="font-display text-base leading-snug text-foreground">
+          ChatGPT knows Albania is beautiful. It doesn't know the furgon to Berat leaves at 10:30
+          from Sheshi Shqiponja with 6 seats left. Only the driver knows, and now he can tell
+          everyone in 10 seconds.
         </p>
         <p className="text-muted-foreground">
-          Buildathon demo. Every guesthouse, person and price shown here is made-up demo data.{" "}
+          Buildathon demo. Every departure, road report, price, pick, guesthouse and person shown
+          here is made-up demo data; departure points and pick pins are demo locations.{" "}
           <Link to="/about" className="font-medium text-primary underline underline-offset-4">
-            About the pilot
+            About Sot
           </Link>
         </p>
         <div className="text-muted-foreground">

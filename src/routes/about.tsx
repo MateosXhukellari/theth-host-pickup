@@ -1,13 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Car, Handshake, UserCheck } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Bus, Mic } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { DemoBadge } from "@/components/mikpritesi/brand";
 import { ResetDemo } from "@/components/mikpritesi/reset-demo";
 
-const title = "About the pilot — Mikpritësi";
+const title = "About Sot — Albania, as it is today";
 const description =
-  "Mikpritësi helps guesthouse hosts in Theth meet their guests at the bus stop. A buildathon demo, with a small pilot planned for next season.";
+  "Sot shows what a chatbot cannot know: when the furgon really leaves, whether the road is open today and what a fair price is, reported by locals. A buildathon demo.";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -23,15 +23,7 @@ export const Route = createFileRoute("/about")({
   component: About,
 });
 
-function Option({
-  icon,
-  title,
-  children,
-}: {
-  icon: ReactNode;
-  title: string;
-  children: ReactNode;
-}) {
+function Point({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
     <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-4 rounded-2xl border border-border bg-card p-4 shadow-card">
       <span className="flex size-11 items-center justify-center rounded-full bg-accent text-primary [&_svg]:size-5">
@@ -57,56 +49,61 @@ function About() {
       </Link>
 
       <section className="space-y-3">
-        <p className="text-sm font-semibold tracking-wide text-primary uppercase">About / Pilot</p>
-        <h1 className="text-3xl font-semibold">The last kilometres, organised by your host</h1>
+        <p className="text-sm font-semibold tracking-wide text-primary uppercase">About Sot</p>
+        <h1 className="text-3xl font-semibold">Albania, as it is today</h1>
         <p className="text-lg leading-relaxed text-muted-foreground">
-          A traveller steps off the bus in Theth. The guesthouse is several kilometres up the
-          valley, there is no taxi, and they don't know who to call. Their host does. Mikpritësi
-          lets the guest ask in their own language and the host answer in Albanian, with one tap.
+          Everything a tourist would search for in Albania, but live and from locals. "Sot" means
+          "today".
         </p>
+        <blockquote className="rounded-2xl border-2 border-primary bg-card p-5 font-display text-xl leading-snug shadow-card">
+          ChatGPT knows Albania is beautiful. It doesn't know the furgon to Berat leaves at 10:30
+          from Sheshi Shqiponja with 6 seats left. Only the driver knows, and now he can tell
+          everyone in 10 seconds.
+        </blockquote>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-2xl font-semibold">What a host can offer</h2>
+        <h2 className="text-2xl font-semibold">Why a chatbot can't do this</h2>
+        <p className="leading-relaxed text-muted-foreground">
+          A chatbot can recommend the best beaches. It cannot know what isn't online: furgons have
+          no timetable on the web, a road is open or closed this morning, and a fair price is what
+          locals paid this week. Sot only shows what a person on the ground reported.
+        </p>
         <ul className="space-y-3">
-          <Option icon={<UserCheck />} title="The host's own pickup">
-            The host comes to the bus stop, as many already do for guests who manage to reach them.
-          </Option>
-          <Option icon={<Car />} title="A licensed local driver or furgon">
-            The host calls a licensed driver they know and passes on the meeting point and price.
-          </Option>
-          <Option icon={<Handshake />} title="A neighbour already making the trip">
-            Someone the host knows is going that way anyway. Cost-sharing only, where permitted.
-          </Option>
+          <Point icon={<Mic />} title="A voice note becomes a clear report">
+            A driver, host or local says it in Albanian. AI turns it into a card and translates it.
+            It never invents a fact: what is missing or vague is asked back, and the reporter
+            confirms before anything is published.
+          </Point>
+          <Point icon={<BadgeCheck />} title="Who said it, when, and until when">
+            Every report shows the reporter's role, its age and when it expires. Departures
+            disappear when they leave; road reports after 12 hours.
+          </Point>
+          <Point icon={<Bus />} title="A seat, not just information">
+            A tourist holds a seat with one tap, the driver accepts with one tap, and two tourists
+            can never get the last seat.
+          </Point>
         </ul>
       </section>
 
       <section className="space-y-3 rounded-2xl bg-secondary p-5">
-        <h2 className="text-2xl font-semibold">What this is not</h2>
+        <h2 className="text-2xl font-semibold">Ask locals</h2>
         <p className="leading-relaxed">
-          This is not ride-hailing for villages, and not paid rides by strangers. Nobody is matched
-          with a driver they don't know: the host, who the guest has already booked with, decides
-          who comes.
-        </p>
-        <p lang="sq" className="font-display text-lg leading-snug">
-          Nuk po ndërtojmë një Uber për fshatin. Po e ndihmojmë mikpritësin ta presë mysafirin që në
-          ndalesën e autobusit.
+          Questions are answered only from current reports, each one cited with its age. With no
+          report the answer is "No local report yet", and the question goes to the reporters.
         </p>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-2xl font-semibold">Where AI helps</h2>
+        <h2 className="text-2xl font-semibold">The guesthouse pickup</h2>
         <p className="leading-relaxed text-muted-foreground">
-          It writes the guest's request as a short, polite message in Albanian, and translates the
-          host's reply into English. The host's words stay the host's: translated, not rewritten.
+          Sot grew out of Mikpritësi: in Theth a guest can still ask their guesthouse host to
+          organise the last kilometres from the bus stop. Open Theth and choose "Ask your guesthouse
+          for a pickup".
         </p>
-      </section>
-
-      <section className="space-y-3 rounded-2xl border-2 border-primary bg-card p-5 shadow-card">
-        <h2 className="text-2xl font-semibold">Next step: a small pilot</h2>
-        <p className="leading-relaxed">
-          Next season we want to test this with a few guesthouses in Theth: real hosts, real
-          arrivals at the centre bus stop, and a look at what local rules allow for each option.
+        <p lang="sq" className="font-display text-lg leading-snug">
+          Nuk po ndërtojmë një Uber për fshatin. Po e ndihmojmë mikpritësin ta presë mysafirin që në
+          ndalesën e autobusit.
         </p>
       </section>
 
@@ -116,9 +113,10 @@ function About() {
           <DemoBadge />
         </div>
         <p className="leading-relaxed text-muted-foreground">
-          This was built in one day for an AI buildathon on rural tourism in Albania. The five
-          guesthouses, their hosts, distances, walking times and every price are made up. There is
-          no sign-in, so anyone with the link can see and answer the demo requests.
+          This was built in one day for the AIde buildathon. Town positions are real. Every
+          departure, road report, price, local pick, question, guesthouse and person is made up;
+          departure points and pick pins are approximate demo locations. There are no real business
+          names, people or phone numbers.
         </p>
       </section>
 
@@ -126,15 +124,16 @@ function About() {
         <h2 className="text-xl font-semibold">Demo limitations</h2>
         <ul className="list-disc space-y-2 pl-5 leading-relaxed">
           <li>
-            There is no login. Anyone with the link can use both the tourist and the host view.
+            There is no login. Anyone with the link can use both the tourist and the reporter view,
+            and can accept or cancel any departure.
           </li>
           <li>
-            All data is fictional, and every request, including the tourist's note, is visible to
-            anyone with the link.
+            All data is fictional, and every report, reservation and question is visible to anyone
+            with the link.
           </li>
           <li>
-            A real pilot would add host accounts and private requests, so only a guest and their own
-            host can see a request.
+            A real pilot would add reporter accounts, so a driver only manages their own departures,
+            and a way to rate how reliable a reporter is.
           </li>
         </ul>
       </section>
@@ -142,8 +141,8 @@ function About() {
       <section className="space-y-3 rounded-2xl border border-border bg-card p-5 shadow-card">
         <h2 className="text-xl font-semibold">Before the pitch</h2>
         <p className="leading-relaxed text-muted-foreground">
-          Clear the test requests so the host inbox starts empty. The five demo guesthouses stay.
-          You need the demo passcode.
+          Reset the demo so the departures start from the current time again and old reservations
+          are gone. You need the demo passcode.
         </p>
         <ResetDemo variant="button" />
       </section>

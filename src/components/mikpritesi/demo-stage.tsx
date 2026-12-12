@@ -37,14 +37,14 @@ function PhoneFrame({
   );
 }
 
-/** Tourist on the left, host on the right, both live, for showing the whole story on one screen. */
+/** Tourist on the left, reporter on the right, both live, for showing the whole story on one screen. */
 export function DemoStage({ tourist, host }: { tourist: ReactNode; host: ReactNode }) {
   return (
     <main className="mx-auto max-w-xl px-4 py-6 min-[1200px]:grid min-[1200px]:max-w-[62rem] min-[1200px]:grid-cols-2 min-[1200px]:gap-10">
-      <PhoneFrame side="tourist" label="Tourist" hint="at the bus stop">
+      <PhoneFrame side="tourist" label="Tourist" hint="looking for a furgon">
         {tourist}
       </PhoneFrame>
-      <PhoneFrame side="host" label="Host" hint="at the guesthouse" wideOnly>
+      <PhoneFrame side="host" label="Reporter" hint="driver, host or local" wideOnly>
         {host}
       </PhoneFrame>
     </main>

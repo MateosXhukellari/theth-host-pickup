@@ -27,8 +27,10 @@ export function VoiceNote({
   disabled,
   onTranscript,
   onSample,
+  context = "host",
 }: {
   sample: string;
+  context?: "host" | "report";
   disabled: boolean;
   onTranscript: (text: string) => void;
   onSample: (text: string) => void;
@@ -41,6 +43,7 @@ export function VoiceNote({
     mutationFn: (audio: Blob) => {
       const data = new FormData();
       data.set("audio", audio, "voice-note");
+      data.set("context", context);
       return transcribe({ data });
     },
     onSuccess: (result) => {

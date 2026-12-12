@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Backpack, Home } from "lucide-react";
+import { Backpack, Megaphone } from "lucide-react";
 
 import type { AppView } from "@/lib/pickup";
 import { cn } from "@/lib/utils";
@@ -47,8 +47,8 @@ export function ViewToggle({ view }: { view: AppView }) {
                 : "text-secondary-foreground hover:bg-accent",
             )}
           >
-            <Home className="size-4" aria-hidden="true" />
-            Host view
+            <Megaphone className="size-4" aria-hidden="true" />
+            Reporter view
           </Link>
         </div>
       </div>

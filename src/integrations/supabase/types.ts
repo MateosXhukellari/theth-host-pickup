@@ -14,6 +14,67 @@ export type Database = {
   }
   public: {
     Tables: {
+      departures: {
+        Row: {
+          cancelled_at: string | null
+          created_at: string
+          departs_at: string
+          fare_lek: number
+          from_town: string
+          id: string
+          is_demo: boolean
+          point_lat: number
+          point_lng: number
+          point_name: string
+          reporter_role: string
+          seats_left: number
+          seats_total: number
+          source_sq: string
+          status: string
+          timing: string
+          to_town: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancelled_at?: string | null
+          created_at?: string
+          departs_at: string
+          fare_lek: number
+          from_town: string
+          id?: string
+          is_demo?: boolean
+          point_lat: number
+          point_lng: number
+          point_name: string
+          reporter_role: string
+          seats_left: number
+          seats_total: number
+          source_sq?: string
+          status?: string
+          timing: string
+          to_town: string
+        }
+        Update: {
+          cancelled_at?: string | null
+          created_at?: string
+          departs_at?: string
+          fare_lek?: number
+          from_town?: string
+          id?: string
+          is_demo?: boolean
+          point_lat?: number
+          point_lng?: number
+          point_name?: string
+          reporter_role?: string
+          seats_left?: number
+          seats_total?: number
+          source_sq?: string
+          status?: string
+          timing?: string
+          to_town?: string
+        }
+        Relationships: []
+      }
       guesthouses: {
         Row: {
           backup_guesthouse_id: string | null
@@ -177,12 +238,162 @@ export type Database = {
           },
         ]
       }
+      questions: {
+        Row: {
+          answer: string | null
+          answer_sq: string | null
+          answered_at: string | null
+          created_at: string
+          id: string
+          is_demo: boolean
+          question: string
+          question_sq: string
+          reporter_role: string | null
+          status: string
+          tourist_lang: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: string | null
+          answer_sq?: string | null
+          answered_at?: string | null
+          created_at?: string
+          id?: string
+          is_demo?: boolean
+          question: string
+          question_sq: string
+          reporter_role?: string | null
+          status?: string
+          tourist_lang?: string
+        }
+        Update: {
+          answer?: string | null
+          answer_sq?: string | null
+          answered_at?: string | null
+          created_at?: string
+          id?: string
+          is_demo?: boolean
+          question?: string
+          question_sq?: string
+          reporter_role?: string | null
+          status?: string
+          tourist_lang?: string
+        }
+        Relationships: []
+      }
+      reports: {
+        Row: {
+          amount_lek: number | null
+          created_at: string
+          expires_at: string
+          id: string
+          is_demo: boolean
+          kind: string
+          lat: number | null
+          lng: number | null
+          pick_type: string | null
+          place: string | null
+          price_item: string | null
+          reporter_role: string
+          road_name: string | null
+          road_status: string | null
+          source_sq: string
+          texts: NonNullable<Json>
+          to_town: string | null
+          town: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_lek?: number | null
+          created_at?: string
+          expires_at: string
+          id?: string
+          is_demo?: boolean
+          kind: string
+          lat?: number | null
+          lng?: number | null
+          pick_type?: string | null
+          place?: string | null
+          price_item?: string | null
+          reporter_role: string
+          road_name?: string | null
+          road_status?: string | null
+          source_sq?: string
+          texts?: NonNullable<Json>
+          to_town?: string | null
+          town: string
+        }
+        Update: {
+          amount_lek?: number | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          is_demo?: boolean
+          kind?: string
+          lat?: number | null
+          lng?: number | null
+          pick_type?: string | null
+          place?: string | null
+          price_item?: string | null
+          reporter_role?: string
+          road_name?: string | null
+          road_status?: string | null
+          source_sq?: string
+          texts?: NonNullable<Json>
+          to_town?: string | null
+          town?: string
+        }
+        Relationships: []
+      }
+      reservations: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          departure_id: string
+          id: string
+          seats: number
+          status: string
+          tourist_lang: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          departure_id: string
+          id?: string
+          seats: number
+          status?: string
+          tourist_lang?: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          departure_id?: string
+          id?: string
+          seats?: number
+          status?: string
+          tourist_lang?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reservations_departure_id_fkey"
+            columns: ["departure_id"]
+            isOneToOne: false
+            referencedRelation: "departures"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      merge_report_texts: {
+        Args: { p_id: string; p_lang: string; p_texts: Json }
+        Returns: undefined
+      }
+      seed_sot_demo: { Args: Record<PropertyKey, never>; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

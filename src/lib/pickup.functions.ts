@@ -56,6 +56,9 @@ export const resetDemo = createServerFn({ method: "POST" })
 export const transcribeVoice = createServerFn({ method: "POST" })
   .inputValidator((data) => {
     if (!(data instanceof FormData)) throw new Error("Expected a voice note upload");
-    return voiceNoteSchema.parse({ audio: data.get("audio") });
+    return {
+      ...voiceNoteSchema.parse({ audio: data.get("audio") }),
+      context: z.enum(["host", "report"]).catch("host").parse(data.get("context")),
+    };
   })
-  .handler(async ({ data }) => transcribeVoiceNote(data.audio));
+  .handler(async ({ data }) => transcribeVoiceNote(data.audio, data.context));

@@ -188,3 +188,55 @@
     letter-spacing: -0.01em;
   }
 }
+
+/* Sot map pins. Leaflet builds these outside React, so they are plain classes on theme tokens. */
+.sot-pin > span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  border-radius: 9999px;
+  border: 2px solid var(--card);
+  padding: 0.2rem 0.6rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+  box-shadow: 0 2px 6px oklch(0.3 0.03 80 / 0.35);
+  cursor: pointer;
+}
+.sot-pin-town > span {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.875rem;
+}
+.sot-pin-furgon > span {
+  background: var(--card);
+  color: var(--foreground);
+  border-color: var(--primary);
+}
+.sot-pin-pick > span {
+  background: var(--demo);
+  color: var(--demo-foreground);
+}
+.sot-pin-road > span {
+  background: var(--card);
+  color: var(--foreground);
+  border-color: var(--stone);
+}
+.sot-zoomed-out .sot-pin-detail {
+  display: none;
+}
+.sot-road-open {
+  stroke: var(--primary);
+}
+.sot-road-slow {
+  stroke: oklch(0.72 0.15 75);
+}
+.sot-road-closed {
+  stroke: var(--destructive);
+  stroke-dasharray: 4 10;
+}
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--secondary);
+}

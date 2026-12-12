@@ -12,3 +12,13 @@
 - [x] #10 Host withdraw after confirming, three-step backup ladder, statuses, timeline, tests
 - [x] #10 README table and change list updated
 - [ ] #10 Open decision for the user: keep step 1 = own host's arrangement, or make the neighbour its own step as in the TeDera order
+
+## Sot pivot (12 Dec, buildathon ends 19:00)
+- [ ] P1 map-first home + town pages
+- [ ] P1 live furgon board
+- [ ] P1 reporter view: voice/text → AI extraction → confirm/edit → publish
+- [ ] P1 seat reservation, driver accept/decline/cancel, next-departure suggestion
+- [ ] P1 tourist languages, demo mode, labelled demo data
+- [ ] P2 roads, fair prices
+- [ ] P3 ask locals, local picks
+- [ ] README, pitch line, tests, browser run of the demo story

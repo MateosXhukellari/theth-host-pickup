@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { resetDemo } from "@/lib/pickup.functions";
 
-/** Clears all demo pickup requests (guesthouses stay); the server checks the demo passcode. */
+/** Resets the demo data (pickup requests cleared, Sot's demo reports reseeded); the server checks the passcode. */
 export function ResetDemo({ variant }: { variant: "button" | "link" }) {
   const id = useId();
   const queryClient = useQueryClient();
@@ -37,12 +37,11 @@ export function ResetDemo({ variant }: { variant: "button" | "link" }) {
       setOpen(false);
       setPasscode("");
       setDone(
-        result.removed === 0
-          ? "The host inbox was already empty."
-          : `Demo reset: ${result.removed} pickup ${result.removed === 1 ? "request" : "requests"} deleted. The host inbox is empty.`,
+        `Demo reset: the demo reports are back with fresh times, and ${result.removed} pickup ${result.removed === 1 ? "request was" : "requests were"} deleted.`,
       );
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["pickup-inbox"] }),
+        queryClient.invalidateQueries({ queryKey: ["sot"] }),
         queryClient.invalidateQueries({ queryKey: ["pickup-request"] }),
       ]);
     },
@@ -93,7 +92,7 @@ export function ResetDemo({ variant }: { variant: "button" | "link" }) {
             <AlertDialogHeader>
               <AlertDialogTitle className="font-display text-xl">Reset the demo?</AlertDialogTitle>
               <AlertDialogDescription className="text-base">
-                This deletes all demo pickup requests. Guesthouses stay.
+                This deletes every reservation, posted report, question and pickup request, and puts the demo reports back with times starting from now.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <div className="space-y-2">
@@ -120,7 +119,7 @@ export function ResetDemo({ variant }: { variant: "button" | "link" }) {
             )}
             <AlertDialogFooter className="gap-2">
               <AlertDialogCancel type="button" className="h-12 rounded-xl text-base">
-                Keep them
+                Keep it
               </AlertDialogCancel>
               <Button
                 type="submit"
@@ -128,7 +127,7 @@ export function ResetDemo({ variant }: { variant: "button" | "link" }) {
                 className="h-12 rounded-xl bg-destructive text-base text-destructive-foreground hover:bg-destructive/90"
               >
                 {mutation.isPending && <Loader2 className="animate-spin" aria-hidden="true" />}
-                Delete all requests
+                Reset the demo
               </Button>
             </AlertDialogFooter>
           </form>

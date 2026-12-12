@@ -3,9 +3,10 @@ import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tan
 import { z } from "zod";
 
 import { DemoStage } from "@/components/mikpritesi/demo-stage";
-import { HostView } from "@/components/mikpritesi/host-view";
-import { TouristView } from "@/components/mikpritesi/tourist-view";
 import { ViewToggle } from "@/components/mikpritesi/view-toggle";
+import { ReporterView } from "@/components/sot/reporter-view";
+import { TouristHome, type TouristPatch } from "@/components/sot/tourist-home";
+import { useSotRealtime } from "@/hooks/use-sot-realtime";
 import {
   guesthousesQuery,
   inboxQuery,
@@ -13,21 +14,40 @@ import {
   pickupRequestQuery,
 } from "@/lib/pickup-queries";
 import { viewOf } from "@/lib/pickup";
+import { sotQuery } from "@/lib/sot-queries";
 
 const searchSchema = z.object({
   view: z.string().default("tourist").catch("tourist"),
   request: z.string().optional(),
+  town: z.string().optional(),
+  layers: z.string().optional(),
+  ticket: z.string().optional(),
+  pickup: z.string().optional(),
 });
+type Search = z.infer<typeof searchSchema>;
+const TOURIST_KEYS = ["request", "town", "layers", "ticket", "pickup"] as const;
 
-const title = "Mikpritësi — Your host gets you there";
+/** The tourist's next URL state: a patch value replaces, null removes, anything else is kept. */
+function mergeSearch(prev: Search, patch: TouristPatch): Search {
+  const next: Search = { view: prev.view };
+  for (const key of TOURIST_KEYS) {
+    const change = patch[key];
+    const value = change === undefined ? prev[key] : change;
+    if (value !== null && value !== undefined && value !== "") next[key] = value;
+  }
+  return next;
+}
+
+const title = "Sot — Albania, as it is today";
 const description =
-  "Arriving by bus in Theth? Ask your guesthouse host to organise the last kilometres: their own pickup, a licensed local driver, or a neighbour already making the trip.";
+  "Everything a tourist would search for in Albania, but live and from locals: when the furgon leaves and from where, whether the road is open, what a fair price is today.";
 
 export const Route = createFileRoute("/")({
   validateSearch: searchSchema,
   loaderDeps: ({ search }) => ({ view: search.view, request: search.request }),
   loader: async ({ context, deps }) => {
     await Promise.all([
+      context.queryClient.ensureQueryData(sotQuery),
       context.queryClient.ensureQueryData(guesthousesQuery),
       isRequestId(deps.request)
         ? context.queryClient.ensureQueryData(pickupRequestQuery(deps.request))
@@ -51,32 +71,38 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { view, request } = Route.useSearch();
+  const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const { data: guesthouses } = useSuspenseQuery(guesthousesQuery);
-  const mode = viewOf(view);
+  const { data } = useSuspenseQuery(sotQuery);
+  useSotRealtime();
+  const mode = viewOf(search.view);
 
   const tourist = (
-    <TouristView
+    <TouristHome
+      data={data}
       guesthouses={guesthouses}
-      requestId={request}
-      onCreated={(id) => {
-        void navigate({ to: ".", search: (prev) => ({ ...prev, request: id }) });
-      }}
-      onReset={() => {
-        void navigate({ to: ".", search: (prev) => ({ view: prev.view }) });
+      search={search}
+      go={(patch) => {
+        // Switching a map layer keeps the reader where they are; opening a page starts at its top.
+        const onlyLayers = Object.keys(patch).every((key) => key === "layers");
+        void navigate({
+          to: ".",
+          search: (prev) => mergeSearch(prev, patch),
+          resetScroll: !onlyLayers,
+        });
       }}
     />
   );
-  const host = <HostView guesthouses={guesthouses} />;
+  const reporter = <ReporterView data={data} guesthouses={guesthouses} />;
 
   return (
     <>
       <ViewToggle view={mode} />
       {mode === "demo" ? (
-        <DemoStage tourist={tourist} host={host} />
+        <DemoStage tourist={tourist} host={reporter} />
       ) : (
-        <main className="mx-auto max-w-xl px-4 py-6">{mode === "host" ? host : tourist}</main>
+        <main className="mx-auto max-w-xl px-4 py-6">{mode === "host" ? reporter : tourist}</main>
       )}
     </>
   );
@@ -87,7 +113,7 @@ function IndexError({ error, reset }: ErrorComponentProps) {
   console.error(error);
   return (
     <main className="mx-auto max-w-xl px-4 py-12 text-center">
-      <h1 className="text-2xl font-semibold">Mikpritësi didn't load</h1>
+      <h1 className="text-2xl font-semibold">Sot didn't load</h1>
       <p className="mt-2 text-muted-foreground">Check your connection and try again.</p>
       <button
         type="button"
@@ -111,7 +137,7 @@ function IndexNotFound() {
         to="/"
         className="mt-4 inline-block font-medium text-primary underline underline-offset-4"
       >
-        Back to Mikpritësi
+        Back to Sot
       </Link>
     </main>
   );

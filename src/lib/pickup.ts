@@ -432,5 +432,6 @@ export function recordingClock(seconds: number): string {
 
 export type AppView = "tourist" | "host" | "demo";
 export function viewOf(view: string | undefined): AppView {
+  if (view === "reporter") return "host";
   return view === "host" || view === "demo" ? view : "tourist";
 }

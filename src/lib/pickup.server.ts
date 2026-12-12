@@ -36,7 +36,7 @@ const REQUEST_COLUMNS =
   "id, arrival_point, arrival_at, people, luggage, note, request_sq, request_en, status, reply_option, meeting_point, pickup_time, vehicle, price_lek, reply_sq, reply_en, tourist_lang, created_at, reminded_at, cancelled_at, tier, tier_history, guesthouses(id, name, host_name, distance_km, walking_minutes, walking_hint, backup_guesthouse_id)";
 
 /** Read-only client for the public demo data; RLS allows anonymous SELECT only. */
-function publicClient() {
+export function publicClient() {
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key) throw new Error("Backend is not configured");
@@ -390,7 +390,10 @@ export async function passcodeMatches(given: string, expected: string): Promise<
   return difference === 0;
 }
 
-/** Clears every demo pickup request, only with the demo passcode; guesthouses are kept. */
+/**
+ * Resets the demo, only with the demo passcode: clears every pickup request and puts Sot's demo
+ * reports back with times relative to now. Guesthouses are kept.
+ */
 export async function resetDemoRequests(passcode: string): Promise<ResetResult> {
   const expected = process.env["DEMO_RESET_PASSCODE"];
   if (!expected) {
@@ -410,6 +413,11 @@ export async function resetDemoRequests(passcode: string): Promise<ResetResult> 
     console.error("Demo reset failed", error.message);
     return { ok: false, message: "The demo could not be reset. Please try again." };
   }
+  const seeded = await supabaseAdmin.rpc("seed_sot_demo");
+  if (seeded.error) {
+    console.error("Demo reseed failed", seeded.error.message);
+    return { ok: false, message: "The demo reports could not be put back. Please try again." };
+  }
   return { ok: true, removed: count ?? 0 };
 }
 
@@ -417,7 +425,17 @@ export async function resetDemoRequests(passcode: string): Promise<ResetResult> 
  * Turns the host's spoken Albanian into text for the reply box. The recording only passes
  * through memory on its way to the AI gateway; it is never written to storage or the database.
  */
-export async function transcribeVoiceNote(audio: Blob): Promise<VoiceResult> {
+const VOICE_PROMPTS = {
+  host: "Një mikpritës në Theth i përgjigjet mysafirit shqip: vendi i takimit, ora, makina ose furgoni, çmimi në lekë.",
+  report:
+    "Një shofer furgoni ose vendas në Shqipëri raporton shqip: nisem për Berat në 10:30 nga Sheshi Shqiponja, kam 6 vende, 600 lekë; gjendja e rrugës; çmime në lekë; rekomandime.",
+};
+export type VoiceContext = keyof typeof VOICE_PROMPTS;
+
+export async function transcribeVoiceNote(
+  audio: Blob,
+  context: VoiceContext = "host",
+): Promise<VoiceResult> {
   const extension = voiceExtension(audio.type) ?? "webm";
   const file = new File([audio], `voice-note.${extension}`, {
     type: audio.type.split(";")[0] ?? "audio/webm",
@@ -426,8 +444,7 @@ export async function transcribeVoiceNote(audio: Blob): Promise<VoiceResult> {
     const result = await transcribeAudio({
       model: "openai/gpt-transcribe",
       file,
-      prompt:
-        "Një mikpritës në Theth i përgjigjet mysafirit shqip: vendi i takimit, ora, makina ose furgoni, çmimi në lekë.",
+      prompt: VOICE_PROMPTS[context],
     });
     const text = (typeof result === "string" ? result : result.text)
       .replace(/\s+/g, " ")

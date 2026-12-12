@@ -82,18 +82,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Mikpritësi — Your host gets you there" },
+      { title: "Sot — Albania, as it is today" },
       {
         name: "description",
         content:
-          "Mikpritësi helps guesthouse hosts in Theth, Albania, organise the last kilometres for guests arriving by bus.",
+          "Live local reports for tourists in Albania: furgon departures, road conditions, fair prices and local picks, from the people on the ground.",
       },
-      { name: "author", content: "Mikpritësi" },
-      { property: "og:title", content: "Mikpritësi — Your host gets you there" },
+      { name: "author", content: "Sot" },
+      { property: "og:title", content: "Sot — Albania, as it is today" },
       {
         property: "og:description",
         content:
-          "Mikpritësi helps guesthouse hosts in Theth, Albania, organise the last kilometres for guests arriving by bus.",
+          "Live local reports for tourists in Albania: furgon departures, road conditions, fair prices and local picks, from the people on the ground.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
