@@ -3,6 +3,8 @@ import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tan
 import { useEffect } from "react";
 import { z } from "zod";
 
+import { cn } from "@/lib/utils";
+
 import { DemoStage } from "@/components/mikpritesi/demo-stage";
 import { TouristChat } from "@/components/mikpritesi/tourist-chat";
 import { ViewToggle } from "@/components/mikpritesi/view-toggle";
@@ -111,7 +113,14 @@ function Index() {
       {mode === "demo" ? (
         <DemoStage tourist={tourist} host={reporter} />
       ) : (
-        <main className="mx-auto max-w-xl px-4 py-6">{mode === "host" ? reporter : tourist}</main>
+        <main
+          className={cn(
+            "mx-auto max-w-xl px-4 py-6",
+            mode === "tourist" && "lg:max-w-6xl lg:px-8 lg:py-8",
+          )}
+        >
+          {mode === "host" ? reporter : tourist}
+        </main>
       )}
       {showChat && (
         <TouristChat

@@ -23,7 +23,7 @@ export function SiteHeader() {
       <div
         className={cn(
           "mx-auto flex max-w-xl items-center gap-3 px-4 py-3",
-          demo.active && "min-[1200px]:max-w-[62rem]",
+          demo.active ? "min-[1200px]:max-w-[62rem]" : "lg:max-w-6xl lg:px-8",
         )}
       >
         <Link

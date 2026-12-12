@@ -86,7 +86,7 @@ export function SectionNav({ ids, lang }: { ids: readonly SectionId[]; lang: Tou
       ref={nav}
       aria-label={words.nav}
       {...langAttrs(lang)}
-      className="section-nav sticky z-10 -mx-4 flex gap-2 overflow-x-auto border-b border-border bg-background/95 px-4 py-2 backdrop-blur-sm [scrollbar-width:none]"
+      className="section-nav sticky z-10 -mx-4 flex gap-2 overflow-x-auto border-b border-border bg-background/95 px-4 py-2 backdrop-blur-sm [scrollbar-width:none] @4xl:mx-0 @4xl:flex-wrap @4xl:overflow-visible @4xl:px-0"
     >
       {ids.map((id) => {
         const Icon = SECTION_ICONS[id];
