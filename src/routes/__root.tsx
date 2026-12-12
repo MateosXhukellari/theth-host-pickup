@@ -82,14 +82,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Sot — Albania, as it is today" },
+      { title: "Mikpritësi — Albania, as it is today" },
       {
         name: "description",
         content:
           "Live local reports for tourists in Albania: furgon departures, road conditions, fair prices and local picks, from the people on the ground.",
       },
-      { name: "author", content: "Sot" },
-      { property: "og:title", content: "Sot — Albania, as it is today" },
+      { name: "author", content: "Mikpritësi" },
+      { property: "og:title", content: "Mikpritësi — Albania, as it is today" },
       {
         property: "og:description",
         content:

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { tiraneClock } from "./ladder";
 import { shiftDate, tiraneNow, touristLangSchema, type TouristLang } from "./pickup";
 
-/** Sot: live, local reports for tourists in Albania. Shared rules for both views and the server. */
+/** Live Albania ("Sot"): live, local reports for tourists in Albania. Shared rules for both views and the server. */
 
 export const TOWN_SLUGS = [
   "tirana",
@@ -347,10 +347,10 @@ export function seatsWord(seats: number, lang: "en" | "sq" = "en"): string {
 
 /** The sentence a tourist shows the driver. A fixed template: it must be the same every time. */
 export function ticketPhraseSq(seats: number, to: TownSlug, departsAt: string): string {
-  return `Përshëndetje! Kam rezervuar ${seatsWord(seats, "sq")} me Sot për në ${townName(to, "sq")}, nisja në orën ${tiraneClock(departsAt)}.`;
+  return `Përshëndetje! Kam rezervuar ${seatsWord(seats, "sq")} me Mikpritësi për në ${townName(to, "sq")}, nisja në orën ${tiraneClock(departsAt)}.`;
 }
 export function ticketPhraseEn(seats: number, to: TownSlug, departsAt: string): string {
-  return `Hello! I reserved ${seatsWord(seats)} with Sot to ${townName(to)}, leaving at ${tiraneClock(departsAt)}.`;
+  return `Hello! I reserved ${seatsWord(seats)} with Mikpritësi to ${townName(to)}, leaving at ${tiraneClock(departsAt)}.`;
 }
 
 export type TicketState =

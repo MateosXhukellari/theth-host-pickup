@@ -5,9 +5,9 @@ import type { ReactNode } from "react";
 import { DemoBadge } from "@/components/mikpritesi/brand";
 import { ResetDemo } from "@/components/mikpritesi/reset-demo";
 
-const title = "About Sot — Albania, as it is today";
+const title = "About Mikpritësi — Albania, as it is today";
 const description =
-  "Sot shows what a chatbot cannot know: when the furgon really leaves, whether the road is open today and what a fair price is, reported by locals. A buildathon demo.";
+  "Mikpritësi shows what a chatbot cannot know: when the furgon really leaves, whether the road is open today and what a fair price is, reported by locals. A buildathon demo.";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -49,11 +49,11 @@ function About() {
       </Link>
 
       <section className="space-y-3">
-        <p className="text-sm font-semibold tracking-wide text-primary uppercase">About Sot</p>
+        <p className="text-sm font-semibold tracking-wide text-primary uppercase">About Mikpritësi</p>
         <h1 className="text-3xl font-semibold">Albania, as it is today</h1>
         <p className="text-lg leading-relaxed text-muted-foreground">
-          Everything a tourist would search for in Albania, but live and from locals. "Sot" means
-          "today".
+          Everything a tourist would search for in Albania, but live and from locals. "Mikpritësi"
+          means "the host": the people on the ground tell you how it is today (sot).
         </p>
         <blockquote className="rounded-2xl border-2 border-primary bg-card p-5 font-display text-xl leading-snug shadow-card">
           ChatGPT knows Albania is beautiful. It doesn't know the furgon to Berat leaves at 10:30
@@ -67,7 +67,7 @@ function About() {
         <p className="leading-relaxed text-muted-foreground">
           A chatbot can recommend the best beaches. It cannot know what isn't online: furgons have
           no timetable on the web, a road is open or closed this morning, and a fair price is what
-          locals paid this week. Sot only shows what a person on the ground reported.
+          locals paid this week. Mikpritësi only shows what a person on the ground reported.
         </p>
         <ul className="space-y-3">
           <Point icon={<Mic />} title="A voice note becomes a clear report">
@@ -97,8 +97,8 @@ function About() {
       <section className="space-y-3">
         <h2 className="text-2xl font-semibold">The guesthouse pickup</h2>
         <p className="leading-relaxed text-muted-foreground">
-          Sot grew out of Mikpritësi: in Theth a guest can still ask their guesthouse host to
-          organise the last kilometres from the bus stop. Open Theth and choose "Ask your guesthouse
+          Mikpritësi started in Theth: a guest can still ask their guesthouse host to organise the
+          last kilometres from the bus stop. Open Theth and choose "Ask your guesthouse
           for a pickup".
         </p>
         <p lang="sq" className="font-display text-lg leading-snug">

@@ -189,10 +189,9 @@
   }
 }
 
-/* Sot map pins. Leaflet builds these outside React, so they are plain classes on theme tokens. */
+/* Map pins. MapLibre builds these outside React, so they are plain classes on theme tokens. */
 .sot-pin > span {
-  position: absolute;
-  transform: translate(-50%, -50%);
+  display: block;
   white-space: nowrap;
   border-radius: 9999px;
   border: 2px solid var(--card);
@@ -226,17 +225,11 @@
 .sot-zoomed-out .sot-pin-detail {
   display: none;
 }
-.sot-road-open {
-  stroke: var(--primary);
-}
-.sot-road-slow {
-  stroke: oklch(0.72 0.15 75);
-}
-.sot-road-closed {
-  stroke: var(--destructive);
-  stroke-dasharray: 4 10;
-}
-.leaflet-container {
+.maplibregl-map {
   font-family: var(--font-sans);
-  background: var(--secondary);
+}
+.maplibregl-popup-content {
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--foreground);
 }

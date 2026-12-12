@@ -11,7 +11,6 @@ import {
   planRelease,
   planReserve,
   priceItemSchema,
-  REPORT_KINDS,
   roadStatusSchema,
   SEAT_PROBLEMS,
   timingSchema,
@@ -31,6 +30,7 @@ import {
   groundDraft,
   missingFields,
   PAST_DEPARTURE_SQ,
+  REPORT_KINDS,
   type ExtractResult,
   type PublishInput,
 } from "./sot-draft";

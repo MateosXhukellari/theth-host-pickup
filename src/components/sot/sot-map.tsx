@@ -1,6 +1,14 @@
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
-import { useEffect, useRef } from "react";
+import {
+  GeoJSONSource,
+  Map as MapLibreMap,
+  Marker,
+  NavigationControl,
+  Popup,
+  setWorkerUrl,
+} from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+import { useEffect, useRef, useState } from "react";
 
 import { tiraneClock } from "@/lib/ladder";
 import { formatLek } from "@/lib/pickup";
@@ -16,17 +24,27 @@ import {
   type TownSlug,
 } from "@/lib/sot";
 
-function pin(text: string, kind: string, detail: boolean): L.DivIcon {
+import { FlatMap } from "./flat-map";
+
+setWorkerUrl(workerUrl);
+
+const STYLE = "https://tiles.openfreemap.org/styles/liberty";
+const TERRAIN_TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
+const OVERVIEW = { center: [20.05, 41.05], zoom: 6.1, pitch: 55, bearing: -8 } as const;
+const DETAIL_ZOOM = 10;
+const ROAD_COLORS = { open: "#2f6b4a", slow: "#d39a2c", closed: "#b3432b" };
+
+function pinElement(text: string, kind: string, detail: boolean, title: string): HTMLElement {
+  const wrap = document.createElement("div");
+  wrap.className = `sot-pin sot-pin-${kind}${detail ? " sot-pin-detail" : ""}`;
+  wrap.title = title;
   const label = document.createElement("span");
   label.textContent = text;
-  return L.divIcon({
-    html: label,
-    className: `sot-pin sot-pin-${kind}${detail ? " sot-pin-detail" : ""}`,
-    iconSize: [0, 0],
-  });
+  wrap.append(label);
+  return wrap;
 }
 /** Popup content built from text nodes: reporter-written names are never treated as HTML. */
-function popup(lines: readonly string[]): HTMLElement {
+function popup(lines: readonly string[]): Popup {
   const box = document.createElement("div");
   for (const [index, line] of lines.entries()) {
     const row = document.createElement(index === 0 ? "strong" : "div");
@@ -34,11 +52,87 @@ function popup(lines: readonly string[]): HTMLElement {
     row.style.display = "block";
     box.append(row);
   }
-  return box;
+  return new Popup({ offset: 14, closeButton: false }).setDOMContent(box);
 }
 
-const ALBANIA = L.latLngBounds(TOWNS.map((town) => [town.lat, town.lng]));
-const DETAIL_ZOOM = 10;
+/** Road reports as lines between town centres (not the real route), coloured by status. */
+function roadLines(reports: readonly Report[], show: boolean) {
+  const features = [];
+  for (const road of show ? reports : []) {
+    if (road.kind !== "road" || road.roadStatus === null || road.toTown === null) continue;
+    const from = townOf(road.town);
+    const to = townOf(road.toTown);
+    features.push({
+      type: "Feature" as const,
+      properties: {
+        status: road.roadStatus,
+        name: road.roadName ?? "Road",
+        label: ROAD_LABELS[road.roadStatus].en,
+      },
+      geometry: {
+        type: "LineString" as const,
+        coordinates: [
+          [from.lng, from.lat],
+          [to.lng, to.lat],
+        ],
+      },
+    });
+  }
+  return { type: "FeatureCollection" as const, features };
+}
+
+/** Terrain, hillshade and sky on top of the base style; the base style already extrudes buildings. */
+function addRelief(map: MapLibreMap) {
+  const dem = {
+    type: "raster-dem" as const,
+    tiles: [TERRAIN_TILES],
+    encoding: "terrarium" as const,
+    tileSize: 256,
+    maxzoom: 13,
+    attribution: "Terrain: Mapzen, AWS Open Data",
+  };
+  map.addSource("sot-terrain", dem);
+  map.addSource("sot-hillshade", dem);
+  const firstLabel = map.getStyle().layers.find((layer) => layer.type === "symbol")?.id;
+  map.addLayer(
+    {
+      id: "sot-hills",
+      type: "hillshade",
+      source: "sot-hillshade",
+      paint: { "hillshade-exaggeration": 0.45, "hillshade-shadow-color": "#3b4a3f" },
+    },
+    firstLabel,
+  );
+  map.setTerrain({ source: "sot-terrain", exaggeration: 1.4 });
+  map.setSky({
+    "sky-color": "#bcd8ea",
+    "horizon-color": "#f3ead8",
+    "fog-color": "#f3ead8",
+    "sky-horizon-blend": 0.6,
+    "horizon-fog-blend": 0.6,
+    "fog-ground-blend": 0.2,
+  });
+  map.addSource("sot-roads", { type: "geojson", data: roadLines([], false) });
+  map.addLayer({
+    id: "sot-roads",
+    type: "line",
+    source: "sot-roads",
+    layout: { "line-cap": "round" },
+    paint: {
+      "line-width": 6,
+      "line-opacity": 0.85,
+      "line-color": [
+        "match",
+        ["get", "status"],
+        "open",
+        ROAD_COLORS.open,
+        "slow",
+        ROAD_COLORS.slow,
+        ROAD_COLORS.closed,
+      ],
+    },
+  });
+}
 
 export default function SotMap({
   layers,
@@ -54,9 +148,12 @@ export default function SotMap({
   onTown: (slug: TownSlug) => void;
 }) {
   const node = useRef<HTMLDivElement>(null);
-  const map = useRef<L.Map | null>(null);
-  const group = useRef<L.LayerGroup | null>(null);
+  const map = useRef<MapLibreMap | null>(null);
+  const markers = useRef<Marker[]>([]);
   const openTown = useRef(onTown);
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [flat, setFlat] = useState(false);
   useEffect(() => {
     openTown.current = onTown;
   });
@@ -64,118 +161,175 @@ export default function SotMap({
   useEffect(() => {
     const element = node.current;
     if (!element) return;
-    const created = L.map(element, { scrollWheelZoom: false, zoomSnap: 0.5 });
-    created.fitBounds(ALBANIA, { padding: [28, 28] });
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "© OpenStreetMap contributors",
-      maxZoom: 18,
-    }).addTo(created);
-    group.current = L.layerGroup().addTo(created);
-    map.current = created;
+    let created: MapLibreMap;
+    try {
+      created = new MapLibreMap({
+        container: element,
+        style: STYLE,
+        ...OVERVIEW,
+        center: [OVERVIEW.center[0], OVERVIEW.center[1]],
+        maxPitch: 75,
+        cooperativeGestures: true,
+        attributionControl: { compact: true },
+      });
+    } catch (error) {
+      console.error("3D map unavailable", error);
+      setFailed(true);
+      return;
+    }
+    created.addControl(new NavigationControl({ visualizePitch: true }), "top-right");
     const markZoom = () => {
       element.classList.toggle("sot-zoomed-out", created.getZoom() < DETAIL_ZOOM);
     };
-    created.on("zoomend", markZoom);
+    created.on("zoom", markZoom);
     markZoom();
-    const observer = new ResizeObserver(() => created.invalidateSize());
-    observer.observe(element);
+    created.on("load", () => {
+      try {
+        addRelief(created);
+      } catch (error) {
+        console.error("Map relief failed", error);
+      }
+      created.on("click", "sot-roads", (event) => {
+        const road = event.features?.[0]?.properties;
+        if (!road) return;
+        popup([String(road["name"]), String(road["label"]), "Line between town centres, not the real route"])
+          .setLngLat(event.lngLat)
+          .addTo(created);
+      });
+      setReady(true);
+    });
+    map.current = created;
     return () => {
-      observer.disconnect();
+      for (const marker of markers.current) marker.remove();
+      markers.current = [];
       created.remove();
       map.current = null;
-      group.current = null;
+      setReady(false);
     };
   }, []);
 
   useEffect(() => {
     const current = map.current;
-    if (!current) return;
+    if (!current || !ready) return;
     if (focus) {
       const town = townOf(focus);
-      current.setView([town.lat, town.lng], 12.5);
+      current.flyTo({
+        center: [town.lng, town.lat],
+        zoom: 12.6,
+        pitch: flat ? 0 : 62,
+        bearing: flat ? 0 : 24,
+        duration: 2200,
+      });
     } else {
-      current.fitBounds(ALBANIA, { padding: [28, 28] });
+      current.flyTo({
+        ...OVERVIEW,
+        center: [OVERVIEW.center[0], OVERVIEW.center[1]],
+        pitch: flat ? 0 : OVERVIEW.pitch,
+        bearing: flat ? 0 : OVERVIEW.bearing,
+        duration: 1600,
+      });
     }
-  }, [focus]);
+  }, [focus, ready, flat]);
 
   useEffect(() => {
-    const target = group.current;
-    if (!target) return;
-    target.clearLayers();
+    const current = map.current;
+    if (!current || !ready) return;
+    try {
+      current.setTerrain(flat ? null : { source: "sot-terrain", exaggeration: 1.4 });
+    } catch (error) {
+      console.error("Terrain switch failed", error);
+    }
+  }, [flat, ready]);
 
+  useEffect(() => {
+    const current = map.current;
+    if (!current || !ready) return;
+    for (const marker of markers.current) marker.remove();
+    const next: Marker[] = [];
+    const place = (element: HTMLElement, lng: number, lat: number, lines?: readonly string[]) => {
+      const marker = new Marker({ element }).setLngLat([lng, lat]);
+      if (lines) marker.setPopup(popup(lines));
+      next.push(marker.addTo(current));
+    };
+
+    const source = current.getSource("sot-roads");
+    if (source instanceof GeoJSONSource) {
+      void source.setData(roadLines(reports, layers.includes("roads")));
+    }
     if (layers.includes("roads")) {
       for (const road of reports) {
-        if (road.kind !== "road" || road.roadStatus === null) continue;
-        const from = townOf(road.town);
-        const lines = [
-          road.roadName ?? "Road",
-          ROAD_LABELS[road.roadStatus].en,
-          "Line between town centres, not the real route",
-        ];
-        if (road.toTown) {
-          const to = townOf(road.toTown);
-          L.polyline(
-            [
-              [from.lat, from.lng],
-              [to.lat, to.lng],
-            ],
-            { className: `sot-road-${road.roadStatus}`, weight: 7, opacity: 0.85 },
-          )
-            .bindPopup(popup(lines))
-            .addTo(target);
-        } else {
-          L.marker([from.lat - 0.012, from.lng + 0.02], {
-            icon: pin(`⚠ ${ROAD_LABELS[road.roadStatus].en}`, "road", true),
-            title: road.roadName ?? "Road report",
-          })
-            .bindPopup(popup(lines.slice(0, 2)))
-            .addTo(target);
-        }
+        if (road.kind !== "road" || road.roadStatus === null || road.toTown !== null) continue;
+        const town = townOf(road.town);
+        place(
+          pinElement(`⚠ ${ROAD_LABELS[road.roadStatus].en}`, "road", true, road.roadName ?? "Road"),
+          town.lng + 0.02,
+          town.lat - 0.012,
+          [road.roadName ?? "Road", ROAD_LABELS[road.roadStatus].en],
+        );
       }
     }
     if (layers.includes("picks")) {
       for (const pick of reports) {
         if (pick.kind !== "pick" || pick.lat === null || pick.lng === null || !pick.pickType) continue;
-        L.marker([pick.lat, pick.lng], {
-          icon: pin(PICK_LABELS[pick.pickType].icon, "pick", true),
-          title: pick.place ?? "Local pick",
-        })
-          .bindPopup(popup([pick.place ?? "", PICK_LABELS[pick.pickType].en, "Demo location"]))
-          .addTo(target);
+        place(
+          pinElement(PICK_LABELS[pick.pickType].icon, "pick", true, pick.place ?? "Local pick"),
+          pick.lng,
+          pick.lat,
+          [pick.place ?? "", PICK_LABELS[pick.pickType].en, "Demo location"],
+        );
       }
     }
     if (layers.includes("furgons")) {
       for (const departure of departures) {
         if (departure.status !== "active") continue;
-        L.marker([departure.lat, departure.lng], {
-          icon: pin(`🚐 ${tiraneClock(departure.departsAt)}`, "furgon", true),
-          title: `Furgon to ${townName(departure.to)}`,
-        })
-          .bindPopup(
-            popup([
-              `${townName(departure.from)} → ${townName(departure.to)}, ${tiraneClock(departure.departsAt)}`,
-              `From ${departure.pointName} (Demo location)`,
-              `${departure.seatsLeft} seats left · ${formatLek(departure.fareLek)}`,
-            ]),
-          )
-          .addTo(target);
+        place(
+          pinElement(
+            `🚐 ${tiraneClock(departure.departsAt)}`,
+            "furgon",
+            true,
+            `Furgon to ${townName(departure.to)}`,
+          ),
+          departure.lng,
+          departure.lat,
+          [
+            `${townName(departure.from)} → ${townName(departure.to)}, ${tiraneClock(departure.departsAt)}`,
+            `From ${departure.pointName} (Demo location)`,
+            `${departure.seatsLeft} seats left · ${formatLek(departure.fareLek)}`,
+          ],
+        );
       }
     }
     for (const town of TOWNS) {
+      if (focus === town.slug) continue;
       const leaving = departures.filter(
         (item) => item.from === town.slug && item.status === "active",
       ).length;
       const label =
         layers.includes("furgons") && leaving > 0 ? `${town.name} · ${leaving} 🚐` : town.name;
-      L.marker([town.lat, town.lng], {
-        icon: pin(label, "town", false),
-        title: `Open ${town.name}`,
-        zIndexOffset: focus === town.slug ? -500 : 500,
-      })
-        .on("click", () => openTown.current(town.slug))
-        .addTo(target);
+      const element = pinElement(label, "town", false, `Open ${town.name}`);
+      element.addEventListener("click", (event) => {
+        event.stopPropagation();
+        openTown.current(town.slug);
+      });
+      place(element, town.lng, town.lat);
     }
-  }, [layers, departures, reports, focus]);
+    markers.current = next;
+  }, [layers, departures, reports, focus, ready]);
 
-  return <div ref={node} className="size-full" role="application" aria-label="Map of Albania" />;
+  if (failed) {
+    return <FlatMap layers={layers} departures={departures} reports={reports} focus={focus} onTown={onTown} />;
+  }
+  return (
+    <div className="relative size-full">
+      <div ref={node} className="size-full" role="application" aria-label="3D map of Albania" />
+      <button
+        type="button"
+        aria-pressed={flat}
+        onClick={() => setFlat(!flat)}
+        className="absolute top-2 left-2 z-10 min-h-11 rounded-full border-2 border-primary bg-card px-4 text-sm font-bold shadow-card focus-visible:outline-2 focus-visible:outline-ring"
+      >
+        {flat ? "3D view" : "2D view"}
+      </button>
+    </div>
+  );
 }

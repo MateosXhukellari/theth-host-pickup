@@ -33,7 +33,7 @@ export function SiteHeader() {
           <BrandMark className="shrink-0" />
           <span className="min-w-0">
             <span className="block truncate font-display text-xl leading-tight font-semibold">
-              Sot
+              Mikpritësi
             </span>
             <span className="block truncate text-sm text-muted-foreground">
               Albania, as it is today
@@ -82,7 +82,7 @@ export function SiteFooter() {
           Buildathon demo. Every departure, road report, price, pick, guesthouse and person shown
           here is made-up demo data; departure points and pick pins are demo locations.{" "}
           <Link to="/about" className="font-medium text-primary underline underline-offset-4">
-            About Sot
+            About
           </Link>
         </p>
         <div className="text-muted-foreground">

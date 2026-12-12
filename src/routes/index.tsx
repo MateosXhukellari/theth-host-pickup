@@ -38,7 +38,7 @@ function mergeSearch(prev: Search, patch: TouristPatch): Search {
   return next;
 }
 
-const title = "Sot — Albania, as it is today";
+const title = "Mikpritësi — Albania, as it is today";
 const description =
   "Everything a tourist would search for in Albania, but live and from locals: when the furgon leaves and from where, whether the road is open, what a fair price is today.";
 
@@ -113,7 +113,7 @@ function IndexError({ error, reset }: ErrorComponentProps) {
   console.error(error);
   return (
     <main className="mx-auto max-w-xl px-4 py-12 text-center">
-      <h1 className="text-2xl font-semibold">Sot didn't load</h1>
+      <h1 className="text-2xl font-semibold">Mikpritësi didn't load</h1>
       <p className="mt-2 text-muted-foreground">Check your connection and try again.</p>
       <button
         type="button"
@@ -137,7 +137,7 @@ function IndexNotFound() {
         to="/"
         className="mt-4 inline-block font-medium text-primary underline underline-offset-4"
       >
-        Back to Sot
+        Back to Mikpritësi
       </Link>
     </main>
   );
