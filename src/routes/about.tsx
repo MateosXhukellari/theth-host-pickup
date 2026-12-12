@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, BadgeCheck, Bus, Mic } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Bus, MessageCircle, Mic } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { BrandLogo, DemoBadge } from "@/components/mikpritesi/brand";
@@ -50,7 +50,9 @@ function About() {
 
       <section className="space-y-3">
         <BrandLogo priority className="mx-auto w-56" />
-        <p className="text-sm font-semibold tracking-wide text-primary uppercase">About Mikpritësi</p>
+        <p className="text-sm font-semibold tracking-wide text-primary uppercase">
+          About Mikpritësi
+        </p>
         <h1 className="text-3xl font-semibold">Albania, as it is today</h1>
         <p className="text-lg leading-relaxed text-muted-foreground">
           Everything a tourist would search for in Albania, but live and from locals. "Mikpritësi"
@@ -96,11 +98,22 @@ function About() {
       </section>
 
       <section className="space-y-3">
+        <h2 className="text-2xl font-semibold">Travel guide chat</h2>
+        <ul className="space-y-3">
+          <Point icon={<MessageCircle />} title="Ask the guide">
+            A chat guide for trails, what to pack, cash and local customs. For anything that changes
+            by the day (furgon times, roads, prices) it sends you to the live reports instead of
+            guessing. Tap the chat bubble on the main screen.
+          </Point>
+        </ul>
+      </section>
+
+      <section className="space-y-3">
         <h2 className="text-2xl font-semibold">The guesthouse pickup</h2>
         <p className="leading-relaxed text-muted-foreground">
           Mikpritësi started in Theth: a guest can still ask their guesthouse host to organise the
-          last kilometres from the bus stop. Open Theth and choose "Ask your guesthouse
-          for a pickup".
+          last kilometres from the bus stop. Open Theth and choose "Ask your guesthouse for a
+          pickup".
         </p>
         <p lang="sq" className="font-display text-lg leading-snug">
           Nuk po ndërtojmë një Uber për fshatin. Po e ndihmojmë mikpritësin ta presë mysafirin që në
