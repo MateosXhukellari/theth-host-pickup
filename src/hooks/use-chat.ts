@@ -9,8 +9,8 @@ import type { Guesthouse } from "@/lib/pickup";
 interface ChatContext {
   guesthouses: Guesthouse[];
   hasActiveRequest: boolean;
-  requestStatus?: string;
-  touristLang?: string;
+  requestStatus?: string | undefined;
+  touristLang?: string | undefined;
 }
 
 export function useChat(context: ChatContext) {

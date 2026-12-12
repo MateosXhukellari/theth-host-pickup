@@ -50,7 +50,9 @@ function About() {
 
       <section className="space-y-3">
         <BrandLogo priority className="mx-auto w-56" />
-        <p className="text-sm font-semibold tracking-wide text-primary uppercase">About Mikpritësi</p>
+        <p className="text-sm font-semibold tracking-wide text-primary uppercase">
+          About Mikpritësi
+        </p>
         <h1 className="text-3xl font-semibold">Albania, as it is today</h1>
         <p className="text-lg leading-relaxed text-muted-foreground">
           Everything a tourist would search for in Albania, but live and from locals. "Mikpritësi"
@@ -110,8 +112,8 @@ function About() {
         <h2 className="text-2xl font-semibold">The guesthouse pickup</h2>
         <p className="leading-relaxed text-muted-foreground">
           Mikpritësi started in Theth: a guest can still ask their guesthouse host to organise the
-          last kilometres from the bus stop. Open Theth and choose "Ask your guesthouse
-          for a pickup".
+          last kilometres from the bus stop. Open Theth and choose "Ask your guesthouse for a
+          pickup".
         </p>
         <p lang="sq" className="font-display text-lg leading-snug">
           Nuk po ndërtojmë një Uber për fshatin. Po e ndihmojmë mikpritësin ta presë mysafirin që në

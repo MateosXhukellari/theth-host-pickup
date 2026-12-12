@@ -73,13 +73,7 @@ function WelcomeScreen({ onSuggestion }: { onSuggestion: (text: string) => void 
   );
 }
 
-function ChatInput({
-  onSend,
-  isPending,
-}: {
-  onSend: (text: string) => void;
-  isPending: boolean;
-}) {
+function ChatInput({ onSend, isPending }: { onSend: (text: string) => void; isPending: boolean }) {
   const [value, setValue] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -140,8 +134,8 @@ export function TouristChat({
 }: {
   guesthouses: Guesthouse[];
   hasActiveRequest: boolean;
-  requestStatus?: string;
-  touristLang?: string;
+  requestStatus?: string | undefined;
+  touristLang?: string | undefined;
 }) {
   const chat = useChat({ guesthouses, hasActiveRequest, requestStatus, touristLang });
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -161,9 +155,7 @@ export function TouristChat({
           <div className="flex items-center gap-3 border-b border-border bg-primary px-4 py-3">
             <Mountain className="size-5 shrink-0 text-primary-foreground" aria-hidden="true" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-primary-foreground">
-                Theth Guide
-              </p>
+              <p className="truncate text-sm font-semibold text-primary-foreground">Theth Guide</p>
               <p className="truncate text-xs text-primary-foreground/70">
                 Ask me anything about your trip
               </p>
@@ -204,16 +196,10 @@ export function TouristChat({
         aria-label={chat.isOpen ? "Close guide" : "Open Theth travel guide"}
         className={cn(
           "fixed right-4 bottom-4 z-50 flex size-14 items-center justify-center rounded-full shadow-lg transition-all duration-200 hover:scale-105 hover:shadow-xl",
-          chat.isOpen
-            ? "bg-muted text-muted-foreground"
-            : "bg-primary text-primary-foreground",
+          chat.isOpen ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground",
         )}
       >
-        {chat.isOpen ? (
-          <X className="size-6" />
-        ) : (
-          <MessageCircle className="size-6" />
-        )}
+        {chat.isOpen ? <X className="size-6" /> : <MessageCircle className="size-6" />}
       </button>
     </>
   );

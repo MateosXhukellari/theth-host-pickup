@@ -55,7 +55,7 @@ const SYSTEM_PROMPT = `You are the Mikpritësi Guide — a friendly, knowledgeab
 - Never process payments or bookings — you are a guide, not a booking engine
 - If you don't know something, say so honestly and suggest who to ask`;
 
-export async function streamChat(input: ChatInput): AsyncIterable<string> {
+export async function streamChat(input: ChatInput): Promise<AsyncIterable<string>> {
   const contextBlock = input.context
     ? [
         "\n\n## Current context",
@@ -73,14 +73,14 @@ export async function streamChat(input: ChatInput): AsyncIterable<string> {
 
   const messages = [
     ...input.history.map((msg) => ({
-      role: msg.role as "user" | "assistant",
+      role: msg.role,
       content: msg.content,
     })),
     { role: "user" as const, content: input.message },
   ];
 
   const stream = await streamResponse({
-    model: "google/gemini-3.8-flash",
+    model: "openai/gpt-6-astra",
     instructions: SYSTEM_PROMPT + contextBlock,
     input: messages,
   });
