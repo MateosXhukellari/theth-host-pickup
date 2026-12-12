@@ -240,3 +240,14 @@
   font-size: 0.875rem;
   color: var(--foreground);
 }
+
+/* The section chips stick below the Tourist/Reporter switch; inside the demo phone frame, which
+   has no switch above it on wide screens, they stick to its top. */
+.section-nav {
+  top: 4.5rem;
+}
+@media (min-width: 1200px) {
+  [data-phone-frame] .section-nav {
+    top: 0;
+  }
+}

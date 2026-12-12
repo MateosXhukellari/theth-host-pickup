@@ -25,9 +25,10 @@ const searchSchema = z.object({
   layers: z.string().optional(),
   ticket: z.string().optional(),
   pickup: z.string().optional(),
+  section: z.string().optional(),
 });
 type Search = z.infer<typeof searchSchema>;
-const TOURIST_KEYS = ["request", "town", "layers", "ticket", "pickup"] as const;
+const TOURIST_KEYS = ["request", "town", "layers", "ticket", "pickup", "section"] as const;
 
 /** The tourist's next URL state: a patch value replaces, null removes, anything else is kept. */
 function mergeSearch(prev: Search, patch: TouristPatch): Search {

@@ -76,10 +76,13 @@ export function AskLocals({
   questions,
   lang,
   now,
+  heading = true,
 }: {
   questions: readonly Question[];
   lang: TouristLang;
   now: number;
+  /** False when the page already gives this section its heading. */
+  heading?: boolean;
 }) {
   const id = useId();
   const queryClient = useQueryClient();
@@ -107,7 +110,10 @@ export function AskLocals({
 
   return (
     <section aria-labelledby={`${id}-title`} className="space-y-3">
-      <h2 id={`${id}-title`} className="flex items-center gap-2 text-2xl font-semibold">
+      <h2
+        id={`${id}-title`}
+        className={heading ? "flex items-center gap-2 text-2xl font-semibold" : "sr-only"}
+      >
         <MessageCircleQuestion className="size-6 text-primary" aria-hidden="true" />
         Ask locals
       </h2>
