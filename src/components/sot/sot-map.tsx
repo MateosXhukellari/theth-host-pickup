@@ -30,7 +30,24 @@ setWorkerUrl(workerUrl);
 
 const STYLE = "https://tiles.openfreemap.org/styles/liberty";
 const TERRAIN_TILES = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
-const OVERVIEW = { center: [20.05, 41.05], zoom: 6.1, pitch: 55, bearing: -8 } as const;
+const OVERVIEW = { pitch: 50, bearing: -6, padding: 24 } as const;
+/** West-south and east-north corners of the area the twelve towns sit in. */
+const ALBANIA: [[number, number], [number, number]] = [
+  [19.3, 39.65],
+  [20.95, 42.6],
+];
+/** Pixel nudges for towns that sit on top of each other when the whole country is in view. */
+const NUDGE: Partial<Record<TownSlug, [number, number]>> = {
+  valbone: [34, -16],
+  theth: [-30, -2],
+  shkoder: [-10, 16],
+  durres: [-38, 4],
+  tirana: [30, -4],
+  ksamil: [6, 16],
+  sarande: [-8, -8],
+  permet: [26, 4],
+  gjirokaster: [-12, -6],
+};
 const DETAIL_ZOOM = 10;
 const ROAD_COLORS = { open: "#2f6b4a", slow: "#d39a2c", closed: "#b3432b" };
 
@@ -166,8 +183,10 @@ export default function SotMap({
       created = new MapLibreMap({
         container: element,
         style: STYLE,
-        ...OVERVIEW,
-        center: [OVERVIEW.center[0], OVERVIEW.center[1]],
+        bounds: ALBANIA,
+        fitBoundsOptions: OVERVIEW,
+        pitch: OVERVIEW.pitch,
+        bearing: OVERVIEW.bearing,
         maxPitch: 75,
         cooperativeGestures: true,
         attributionControl: { compact: true },
@@ -221,9 +240,8 @@ export default function SotMap({
         duration: 2200,
       });
     } else {
-      current.flyTo({
-        ...OVERVIEW,
-        center: [OVERVIEW.center[0], OVERVIEW.center[1]],
+      current.fitBounds(ALBANIA, {
+        padding: OVERVIEW.padding,
         pitch: flat ? 0 : OVERVIEW.pitch,
         bearing: flat ? 0 : OVERVIEW.bearing,
         duration: 1600,
@@ -246,8 +264,14 @@ export default function SotMap({
     if (!current || !ready) return;
     for (const marker of markers.current) marker.remove();
     const next: Marker[] = [];
-    const place = (element: HTMLElement, lng: number, lat: number, lines?: readonly string[]) => {
-      const marker = new Marker({ element }).setLngLat([lng, lat]);
+    const place = (
+      element: HTMLElement,
+      lng: number,
+      lat: number,
+      lines?: readonly string[],
+      offset: [number, number] = [0, 0],
+    ) => {
+      const marker = new Marker({ element, offset }).setLngLat([lng, lat]);
       if (lines) marker.setPopup(popup(lines));
       next.push(marker.addTo(current));
     };
@@ -311,7 +335,7 @@ export default function SotMap({
         event.stopPropagation();
         openTown.current(town.slug);
       });
-      place(element, town.lng, town.lat);
+      place(element, town.lng, town.lat, undefined, focus === null ? NUDGE[town.slug] : undefined);
     }
     markers.current = next;
   }, [layers, departures, reports, focus, ready]);

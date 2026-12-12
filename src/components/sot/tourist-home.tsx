@@ -207,7 +207,7 @@ export function TouristHome({
         })}
       </div>
 
-      <div className="relative isolate z-0 h-[22rem] overflow-hidden rounded-2xl border border-border shadow-card">
+      <div className="relative isolate z-0 h-[26rem] overflow-hidden rounded-2xl border border-border shadow-card">
         <ClientOnly fallback={<div className="size-full bg-secondary" />}>
           <Suspense fallback={<div className="size-full bg-secondary" />}>
             <SotMap
@@ -226,7 +226,7 @@ export function TouristHome({
       </p>
 
       {town === null && (
-        <nav aria-label="Towns" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <nav aria-label="Towns" className="grid grid-cols-2 gap-2">
           {TOWNS.map((item) => {
             const leaving = departures.filter(
               (departure) => departure.from === item.slug && departure.status === "active",
