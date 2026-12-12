@@ -2,7 +2,18 @@ import { Loader2, Send, Trash2 } from "lucide-react";
 import { useId, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
-import { PICK_LABELS, PRICE_LABELS, priceItemSchema, ROAD_LABELS, TOWNS } from "@/lib/sot";
+import {
+  HAZARD_LABELS,
+  hazardTypeSchema,
+  PICK_LABELS,
+  pickTypeSchema,
+  PRICE_LABELS,
+  priceItemSchema,
+  ROAD_LABELS,
+  TOWNS,
+  VILLAGE_LABELS,
+  villageStatusSchema,
+} from "@/lib/sot";
 import {
   FIELD_QUESTIONS_SQ,
   KIND_LABELS_SQ,
@@ -13,6 +24,10 @@ import {
 } from "@/lib/sot-draft";
 import { cn } from "@/lib/utils";
 
+const YES_NO = [
+  { value: "yes", label: "Po" },
+  { value: "no", label: "Jo" },
+];
 const control =
   "h-14 w-full rounded-xl border-2 bg-background px-3 text-lg font-medium focus-visible:outline-2 focus-visible:outline-ring";
 
@@ -298,20 +313,56 @@ export function DraftForm({
             field="pickType"
             missing={missing}
             value={form.pickType}
-            options={[
-              { value: "food", label: PICK_LABELS.food.sq },
-              { value: "viewpoint", label: PICK_LABELS.viewpoint.sq },
-              { value: "beach", label: PICK_LABELS.beach.sq },
-              { value: "hike", label: PICK_LABELS.hike.sq },
-            ]}
+            options={pickTypeSchema.options.map((type) => ({ value: type, label: PICK_LABELS[type].sq }))}
             onChange={(pickType) => set({ pickType })}
           />
           {text("bestTime", "Koha më e mirë")}
         </>
       )}
 
-      {(form.kind === "road" || form.kind === "pick") && (
-        <Field label={form.kind === "road" ? "Çfarë duhet të dijë turisti" : "Pse e rekomandon"} field="note" missing={missing}>
+      {form.kind === "village" && (
+        <>
+          <TownField label="Fshati" field="fromTown" missing={missing} value={form.fromTown} optional={false} onChange={(fromTown) => set({ fromTown })} />
+          <Choice
+            label="Si është sonte"
+            field="villageStatus"
+            missing={missing}
+            value={form.villageStatus}
+            options={villageStatusSchema.options.map((status) => ({ value: status, label: VILLAGE_LABELS[status].sq }))}
+            onChange={(villageStatus) => set({ villageStatus })}
+          />
+          {text("beds", "Shtretër të lirë sonte", "numeric")}
+        </>
+      )}
+
+      {form.kind === "hazard" && (
+        <>
+          <TownField label="Fshati" field="fromTown" missing={missing} value={form.fromTown} optional={false} onChange={(fromTown) => set({ fromTown })} />
+          <Choice
+            label="Rreziku"
+            field="hazardType"
+            missing={missing}
+            value={form.hazardType}
+            options={hazardTypeSchema.options.map((type) => ({ value: type, label: HAZARD_LABELS[type].sq }))}
+            onChange={(hazardType) => set({ hazardType })}
+          />
+          {text("place", "Ku saktësisht")}
+        </>
+      )}
+
+      {form.kind === "cash" && (
+        <>
+          <TownField label="Fshati" field="fromTown" missing={missing} value={form.fromTown} optional={false} onChange={(fromTown) => set({ fromTown })} />
+          <Choice label="Ka bankomat" field="atm" missing={missing} value={form.atm} options={YES_NO} onChange={(atm) => set({ atm })} />
+          <Choice label="Pranohet karta" field="cards" missing={missing} value={form.cards} options={YES_NO} onChange={(cards) => set({ cards })} />
+          <Choice label="Pranohet euro" field="euro" missing={missing} value={form.euro} options={YES_NO} onChange={(euro) => set({ euro })} />
+          {text("place", "Bankomati i fundit para maleve")}
+          {text("amount", "Para në ditë për person (lekë)", "numeric")}
+        </>
+      )}
+
+      {(form.kind === "road" || form.kind === "pick" || form.kind === "village" || form.kind === "hazard") && (
+        <Field label={form.kind === "pick" ? "Pse e rekomandon" : form.kind === "village" ? "Rruga dhe moti, si i shihni ju" : "Çfarë duhet të dijë turisti"} field="note" missing={missing}>
           {({ id, className }) => (
             <textarea
               id={id}

@@ -19,7 +19,7 @@ function useDemoMode() {
 export function SiteHeader() {
   const demo = useDemoMode();
   return (
-    <header className="border-b border-border bg-card">
+    <header className="border-b-2 border-gold bg-card">
       <div
         className={cn(
           "mx-auto flex max-w-xl items-center gap-3 px-4 py-3",

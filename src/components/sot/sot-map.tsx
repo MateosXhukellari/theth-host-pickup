@@ -13,11 +13,14 @@ import { useEffect, useRef, useState } from "react";
 import { tiraneClock } from "@/lib/ladder";
 import { formatLek } from "@/lib/pickup";
 import {
+  HAZARD_LABELS,
+  latestOf,
   PICK_LABELS,
   ROAD_LABELS,
   TOWNS,
   townName,
   townOf,
+  VILLAGE_LABELS,
   type Departure,
   type Layer,
   type Report,
@@ -323,14 +326,26 @@ export default function SotMap({
         );
       }
     }
+    for (const hazard of reports) {
+      if (hazard.kind !== "hazard" || hazard.hazardType === null) continue;
+      const town = townOf(hazard.town);
+      place(
+        pinElement(`⚠ ${HAZARD_LABELS[hazard.hazardType].en}`, "hazard", true, hazard.place ?? "Hazard"),
+        hazard.lng ?? town.lng - 0.015,
+        hazard.lat ?? town.lat + 0.012,
+        [HAZARD_LABELS[hazard.hazardType].en, hazard.place ?? "", "Demo location"],
+      );
+    }
     for (const town of TOWNS) {
       if (focus === town.slug) continue;
+      const status = latestOf(reports, "village", town.slug)?.villageStatus;
       const leaving = departures.filter(
         (item) => item.from === town.slug && item.status === "active",
       ).length;
       const label =
-        layers.includes("furgons") && leaving > 0 ? `${town.name} · ${leaving} 🚐` : town.name;
-      const element = pinElement(label, "town", false, `Open ${town.name}`);
+        (status ? `${VILLAGE_LABELS[status].dot} ` : "") +
+        (layers.includes("furgons") && leaving > 0 ? `${town.name} · ${leaving} 🚐` : town.name);
+      const element = pinElement(label, "town", town.minor === true, `Open ${town.name}`);
       element.addEventListener("click", (event) => {
         event.stopPropagation();
         openTown.current(town.slug);

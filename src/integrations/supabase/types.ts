@@ -286,6 +286,9 @@ export type Database = {
           amount_lek: number | null
           created_at: string
           expires_at: string
+          free_beds: number | null
+          has_atm: boolean | null
+          hazard_type: string | null
           id: string
           is_demo: boolean
           kind: string
@@ -298,15 +301,21 @@ export type Database = {
           road_name: string | null
           road_status: string | null
           source_sq: string
+          takes_cards: boolean | null
+          takes_euro: boolean | null
           texts: NonNullable<Json>
           to_town: string | null
           town: string
+          village_status: string | null
         }
         ComputedFields: never
         Insert: {
           amount_lek?: number | null
           created_at?: string
           expires_at: string
+          free_beds?: number | null
+          has_atm?: boolean | null
+          hazard_type?: string | null
           id?: string
           is_demo?: boolean
           kind: string
@@ -319,14 +328,20 @@ export type Database = {
           road_name?: string | null
           road_status?: string | null
           source_sq?: string
+          takes_cards?: boolean | null
+          takes_euro?: boolean | null
           texts?: NonNullable<Json>
           to_town?: string | null
           town: string
+          village_status?: string | null
         }
         Update: {
           amount_lek?: number | null
           created_at?: string
           expires_at?: string
+          free_beds?: number | null
+          has_atm?: boolean | null
+          hazard_type?: string | null
           id?: string
           is_demo?: boolean
           kind?: string
@@ -339,9 +354,12 @@ export type Database = {
           road_name?: string | null
           road_status?: string | null
           source_sq?: string
+          takes_cards?: boolean | null
+          takes_euro?: boolean | null
           texts?: NonNullable<Json>
           to_town?: string | null
           town?: string
+          village_status?: string | null
         }
         Relationships: []
       }
@@ -394,6 +412,7 @@ export type Database = {
         Returns: undefined
       }
       seed_sot_demo: { Args: Record<PropertyKey, never>; Returns: undefined }
+      seed_sot_extras: { Args: Record<PropertyKey, never>; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

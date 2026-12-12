@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import {
   exactTime,
+  hazardTypeSchema,
   isTown,
   pickTypeSchema,
   priceItemSchema,
@@ -9,13 +10,22 @@ import {
   roleSchema,
   timingSchema,
   townSchema,
+  villageStatusSchema,
   type TownSlug,
 } from "./sot";
 
 /** What a reporter's message may become: the AI's draft, the checks on it, and the card to confirm. */
 
 
-export const REPORT_KINDS = ["departure", "road", "price", "pick"] as const;
+export const REPORT_KINDS = [
+  "departure",
+  "road",
+  "price",
+  "pick",
+  "village",
+  "hazard",
+  "cash",
+] as const;
 export const reportKindSchema = z.enum(REPORT_KINDS);
 export type ReportKind = z.infer<typeof reportKindSchema>;
 export const KIND_LABELS_SQ: Record<ReportKind, string> = {
@@ -23,6 +33,9 @@ export const KIND_LABELS_SQ: Record<ReportKind, string> = {
   road: "Gjendja e rrugës",
   price: "Çmim",
   pick: "Rekomandim",
+  village: "Fshati sot",
+  hazard: "Rrezik",
+  cash: "Para në dorë",
 };
 
 const orNull = <Schema extends z.ZodType>(schema: Schema) => schema.nullable().catch(null);
@@ -47,6 +60,12 @@ export const draftSchema = z.object({
   pick_type: orNull(pickTypeSchema),
   note: orNull(z.string().trim().min(1).max(300)),
   best_time: orNull(z.string().trim().min(1).max(80)),
+  village_status: orNull(villageStatusSchema),
+  free_beds: orNull(z.number().int().min(0).max(500)),
+  hazard_type: orNull(hazardTypeSchema),
+  has_atm: orNull(z.boolean()),
+  takes_cards: orNull(z.boolean()),
+  takes_euro: orNull(z.boolean()),
 });
 export type Draft = z.infer<typeof draftSchema>;
 
@@ -105,6 +124,10 @@ export function groundDraft(draft: Draft, source: string): Draft {
       draft.amount_lek !== null && numberGrounded(source, draft.amount_lek, draft.amount_quote)
         ? draft.amount_lek
         : null,
+    free_beds:
+      draft.free_beds !== null && numberGrounded(source, draft.free_beds, null)
+        ? draft.free_beds
+        : null,
   };
 }
 
@@ -126,9 +149,23 @@ export const reportFormSchema = z.object({
   pickType: z.string().max(10),
   note: z.string().max(300),
   bestTime: z.string().max(80),
+  villageStatus: z.string().max(10),
+  beds: z.string().max(4),
+  hazardType: z.string().max(10),
+  atm: z.string().max(3),
+  cards: z.string().max(3),
+  euro: z.string().max(3),
 });
 export type ReportForm = z.infer<typeof reportFormSchema>;
 export type FieldKey = Exclude<keyof ReportForm, "kind" | "day">;
+
+function yesNo(value: boolean | null): string {
+  if (value === null) return "";
+  return value ? "yes" : "no";
+}
+export function isYesNo(value: string): boolean {
+  return value === "yes" || value === "no";
+}
 
 export function draftToForm(draft: Draft, homeTown: TownSlug): ReportForm | null {
   if (draft.kind === "unclear") return null;
@@ -149,6 +186,12 @@ export function draftToForm(draft: Draft, homeTown: TownSlug): ReportForm | null
     pickType: draft.pick_type ?? "",
     note: draft.note ?? "",
     bestTime: draft.best_time ?? "",
+    villageStatus: draft.village_status ?? "",
+    beds: draft.free_beds === null ? "" : String(draft.free_beds),
+    hazardType: draft.hazard_type ?? "",
+    atm: yesNo(draft.has_atm),
+    cards: yesNo(draft.takes_cards),
+    euro: yesNo(draft.takes_euro),
   };
 }
 
@@ -195,6 +238,23 @@ export function missingFields(form: ReportForm): FieldKey[] {
       need("note", form.note.trim() !== "");
       need("bestTime", form.bestTime.trim() !== "");
       break;
+    case "village":
+      need("villageStatus", villageStatusSchema.safeParse(form.villageStatus).success);
+      need("beds", wholeNumber(form.beds, 0, 500) !== null);
+      need("note", form.note.trim() !== "");
+      break;
+    case "hazard":
+      need("hazardType", hazardTypeSchema.safeParse(form.hazardType).success);
+      need("place", form.place.trim() !== "");
+      need("note", form.note.trim() !== "");
+      break;
+    case "cash":
+      need("atm", isYesNo(form.atm));
+      need("cards", isYesNo(form.cards));
+      need("euro", isYesNo(form.euro));
+      if (form.atm === "no") need("place", form.place.trim() !== "");
+      need("amount", wholeNumber(form.amount, 1, 1_000_000) !== null);
+      break;
   }
   return missing;
 }
@@ -215,6 +275,12 @@ export const FIELD_QUESTIONS_SQ: Record<FieldKey, string> = {
   pickType: "Çfarë lloji është?",
   note: "Çfarë duhet të dijë turisti?",
   bestTime: "Kur është koha më e mirë?",
+  villageStatus: "Si është fshati sonte: qetë, shumë njerëz apo plot?",
+  beds: "Sa shtretër të lirë ka sonte?",
+  hazardType: "Çfarë rreziku është?",
+  atm: "A ka bankomat?",
+  cards: "A pranohet karta?",
+  euro: "A pranohet euro?",
 };
 export const PAST_DEPARTURE_SQ = "Kjo orë ka kaluar. Ndrysho orën ose zgjidh “Nesër”.";
 

@@ -18,6 +18,9 @@ export const TOWN_SLUGS = [
   "permet",
   "korce",
   "durres",
+  "razem",
+  "boge",
+  "nikc",
 ] as const;
 export const townSchema = z.enum(TOWN_SLUGS);
 export type TownSlug = z.infer<typeof townSchema>;
@@ -29,6 +32,8 @@ export interface Town {
   sq: string;
   lat: number;
   lng: number;
+  /** A small village: on the map only when zoomed in, so the country view stays readable. */
+  minor?: true;
 }
 
 const TIRANA: Town = { slug: "tirana", name: "Tirana", sq: "Tiranë", lat: 41.3275, lng: 19.8187 };
@@ -46,6 +51,9 @@ export const TOWNS: readonly Town[] = [
   { slug: "permet", name: "Përmet", sq: "Përmet", lat: 40.2336, lng: 20.3517 },
   { slug: "korce", name: "Korçë", sq: "Korçë", lat: 40.6186, lng: 20.7808 },
   { slug: "durres", name: "Durrës", sq: "Durrës", lat: 41.3231, lng: 19.4414 },
+  { slug: "razem", name: "Razëm", sq: "Razëm", lat: 42.3406, lng: 19.5631, minor: true },
+  { slug: "boge", name: "Bogë", sq: "Bogë", lat: 42.3989, lng: 19.6336, minor: true },
+  { slug: "nikc", name: "Nikç", sq: "Nikç", lat: 42.4764, lng: 19.6681, minor: true },
 ];
 const TOWN_BY_SLUG = new Map<string, Town>(TOWNS.map((town) => [town.slug, town]));
 
@@ -106,13 +114,46 @@ export const PRICE_LABELS: Record<PriceItem, { en: string; sq: string }> = {
   guesthouse_night: { en: "Guesthouse night", sq: "Një natë në bujtinë" },
   boat: { en: "Boat to a beach", sq: "Varkë për në plazh" },
 };
-export const pickTypeSchema = z.enum(["food", "viewpoint", "beach", "hike"]);
+export const pickTypeSchema = z.enum([
+  "food",
+  "viewpoint",
+  "beach",
+  "hike",
+  "waterfall",
+  "cave",
+  "swim",
+  "trail",
+  "maker",
+]);
 export type PickType = z.infer<typeof pickTypeSchema>;
 export const PICK_LABELS: Record<PickType, { en: string; sq: string; icon: string }> = {
   food: { en: "Food", sq: "Ushqim", icon: "🍽" },
   viewpoint: { en: "Viewpoint", sq: "Pamje", icon: "🔭" },
   beach: { en: "Beach", sq: "Plazh", icon: "🏖" },
   hike: { en: "Hike", sq: "Shëtitje në mal", icon: "🥾" },
+  waterfall: { en: "Waterfall", sq: "Ujëvarë", icon: "💦" },
+  cave: { en: "Cave", sq: "Shpellë", icon: "🕳" },
+  swim: { en: "Swimming spot", sq: "Vend për not", icon: "🏊" },
+  trail: { en: "Secret trail", sq: "Shteg i fshehtë", icon: "🧭" },
+  maker: { en: "Local maker", sq: "Prodhues vendas", icon: "🍯" },
+};
+
+export const villageStatusSchema = z.enum(["quiet", "busy", "full"]);
+export type VillageStatus = z.infer<typeof villageStatusSchema>;
+export const VILLAGE_LABELS: Record<VillageStatus, { en: string; sq: string; dot: string }> = {
+  quiet: { en: "Quiet", sq: "Qetë", dot: "🟢" },
+  busy: { en: "Busy", sq: "Shumë njerëz", dot: "🟡" },
+  full: { en: "Full", sq: "Plot", dot: "🔴" },
+};
+export const hazardTypeSchema = z.enum(["bridge", "flood", "water", "dog", "ice", "other"]);
+export type HazardType = z.infer<typeof hazardTypeSchema>;
+export const HAZARD_LABELS: Record<HazardType, { en: string; sq: string }> = {
+  bridge: { en: "Broken bridge", sq: "Urë e dëmtuar" },
+  flood: { en: "Flooded trail", sq: "Shteg i përmbytur" },
+  water: { en: "Water cut", sq: "Pa ujë" },
+  dog: { en: "Shepherd dog", sq: "Qen stani" },
+  ice: { en: "Ice", sq: "Akull" },
+  other: { en: "Hazard", sq: "Rrezik" },
 };
 
 export const LAYERS = ["furgons", "roads", "prices", "picks"] as const;
@@ -165,9 +206,11 @@ export interface Reservation {
 }
 export const textsSchema = z.record(z.string(), z.object({ note: z.string(), extra: z.string() }));
 export type ReportTexts = z.infer<typeof textsSchema>;
+export const storedKindSchema = z.enum(["road", "price", "pick", "village", "hazard", "cash"]);
+export type ReportKindStored = z.infer<typeof storedKindSchema>;
 export interface Report {
   id: string;
-  kind: "road" | "price" | "pick";
+  kind: ReportKindStored;
   town: TownSlug;
   toTown: TownSlug | null;
   role: ReporterRole;
@@ -179,6 +222,12 @@ export interface Report {
   pickType: PickType | null;
   lat: number | null;
   lng: number | null;
+  villageStatus: VillageStatus | null;
+  freeBeds: number | null;
+  hazardType: HazardType | null;
+  hasAtm: boolean | null;
+  takesCards: boolean | null;
+  takesEuro: boolean | null;
   texts: ReportTexts;
   isDemo: boolean;
   createdAt: string;
@@ -452,3 +501,53 @@ export const reserveInputSchema = z.object({
 });
 export const decideInputSchema = z.object({ id: z.uuid(), action: z.enum(["accept", "decline"]) });
 
+
+/* ---------- villages: how it is tonight, and where it is quieter ---------- */
+
+/** The newest report of one kind for a town, or null. */
+export function latestOf(
+  reports: readonly Report[],
+  kind: ReportKindStored,
+  town: TownSlug,
+): Report | null {
+  return (
+    reports
+      .filter((item) => item.kind === kind && item.town === town)
+      .toSorted((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0] ?? null
+  );
+}
+
+export function distanceKm(a: TownSlug, b: TownSlug): number {
+  const from = townOf(a);
+  const to = townOf(b);
+  const rad = Math.PI / 180;
+  const dLat = (to.lat - from.lat) * rad;
+  const dLng = (to.lng - from.lng) * rad;
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(from.lat * rad) * Math.cos(to.lat * rad) * Math.sin(dLng / 2) ** 2;
+  return Math.round(6371 * 2 * Math.asin(Math.sqrt(h)));
+}
+
+export const NEARBY_KM = 60;
+/**
+ * When hosts report a village as busy or full: nearby villages whose own hosts report them
+ * quiet with free beds, nearest first. Nothing is suggested without such a report.
+ */
+export function quieterNearby(
+  town: TownSlug,
+  reports: readonly Report[],
+): { town: TownSlug; km: number; report: Report }[] {
+  const own = latestOf(reports, "village", town);
+  if (!own || own.villageStatus === "quiet" || own.villageStatus === null) return [];
+  const options = [];
+  for (const other of TOWNS) {
+    if (other.slug === town) continue;
+    const report = latestOf(reports, "village", other.slug);
+    const km = distanceKm(town, other.slug);
+    if (report?.villageStatus === "quiet" && (report.freeBeds ?? 0) > 0 && km <= NEARBY_KM) {
+      options.push({ town: other.slug, km, report });
+    }
+  }
+  return options.toSorted((a, b) => a.km - b.km).slice(0, 3);
+}

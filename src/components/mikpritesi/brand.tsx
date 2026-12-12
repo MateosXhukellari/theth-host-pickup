@@ -1,19 +1,32 @@
+import logoAsset from "@/assets/mikpritesi-logo.png.asset.json";
+import pinAsset from "@/assets/mikpritesi-pin.png.asset.json";
 import { cn } from "@/lib/utils";
 
+/** The pin mark alone, for the header. */
 export function BrandMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 64 64" className={cn("size-10", className)} aria-hidden="true">
-      <rect width="64" height="64" rx="14" className="fill-primary" />
-      <path d="M8 46 24 20l9 13 6-8 17 21z" className="fill-primary-foreground" />
-      <path
-        d="M20 54c6-6 14-4 18-9"
-        fill="none"
-        strokeWidth="3.5"
-        strokeLinecap="round"
-        className="stroke-demo"
-      />
-      <circle cx="42" cy="43" r="3.5" className="fill-demo" />
-    </svg>
+    <img
+      src={pinAsset.url}
+      alt=""
+      width={400}
+      height={400}
+      className={cn("size-12 object-contain", className)}
+    />
+  );
+}
+
+/** The full logo with the word MIKPRITËSI, for the home hero and the About page. */
+export function BrandLogo({ className, priority = false }: { className?: string; priority?: boolean }) {
+  return (
+    <img
+      src={logoAsset.url}
+      alt="Mikpritësi"
+      width={496}
+      height={478}
+      fetchPriority={priority ? "high" : "auto"}
+      loading={priority ? "eager" : "lazy"}
+      className={cn("h-auto w-40 object-contain", className)}
+    />
   );
 }
 

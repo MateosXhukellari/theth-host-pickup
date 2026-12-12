@@ -8,6 +8,7 @@ import { generateJson, publicClient } from "./pickup.server";
 import {
   ageLabel,
   current,
+  HAZARD_LABELS,
   PICK_LABELS,
   priceGroups,
   priceTitle,
@@ -19,6 +20,7 @@ import {
   timingLabel,
   townName,
   upcoming,
+  VILLAGE_LABELS,
   type SotData,
   type SotResult,
 } from "./sot";
@@ -65,7 +67,7 @@ export async function fillTranslations(lang: TouristLang): Promise<{ ok: boolean
   const { data, error } = await publicClient()
     .from("reports")
     .select("id, texts")
-    .in("kind", ["road", "pick"])
+    .in("kind", ["road", "pick", "village", "hazard"])
     .gt("expires_at", new Date().toISOString())
     .limit(300);
   if (error) throw new Error(error.message);
@@ -138,6 +140,24 @@ function citations(data: SotData, now: number): Citation[] {
     const words = reportText(item, "en");
     if (item.kind === "road" && item.roadStatus) {
       add(`Road ${item.roadName ?? ""}: ${ROAD_LABELS[item.roadStatus].en}. ${words.note}`, item.role, item.createdAt);
+    } else if (item.kind === "village" && item.villageStatus) {
+      add(
+        `Village ${townName(item.town)} today: ${VILLAGE_LABELS[item.villageStatus].en}, ${item.freeBeds ?? 0} free beds tonight. ${words.note}`,
+        item.role,
+        item.createdAt,
+      );
+    } else if (item.kind === "hazard" && item.hazardType) {
+      add(
+        `Hazard near ${townName(item.town)} (${HAZARD_LABELS[item.hazardType].en}) at ${item.place ?? ""}: ${words.note}`,
+        item.role,
+        item.createdAt,
+      );
+    } else if (item.kind === "cash") {
+      add(
+        `Paying in ${townName(item.town)}: ATM ${item.hasAtm ? "yes" : "no"}, cards ${item.takesCards ? "accepted" : "not accepted"}, euro ${item.takesEuro ? "accepted" : "not accepted"}${item.place ? `, last ATM in ${item.place}` : ""}, bring about ${formatLek(item.amountLek ?? 0)} per person per day`,
+        item.role,
+        item.createdAt,
+      );
     } else if (item.kind === "pick" && item.pickType) {
       add(
         `Local pick in ${townName(item.town)} (${PICK_LABELS[item.pickType].en}): ${item.place ?? ""}. ${words.note} Best time: ${words.extra}`,

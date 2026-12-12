@@ -8,6 +8,13 @@
       "when": 1797076959154,
       "tag": "0000_create_sot_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797078913937,
+      "tag": "0001_add_village_hazard_cash_reports",
+      "breakpoints": true
     }
   ]
 }

@@ -85,6 +85,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-primary-deep: var(--primary-deep);
   --color-stone: var(--stone);
+  --color-gold: var(--gold);
   --color-demo: var(--demo);
   --color-demo-foreground: var(--demo-foreground);
   --shadow-card: var(--shadow-card);
@@ -101,9 +102,11 @@
   --card-foreground: oklch(0.26 0.025 155);
   --popover: oklch(0.993 0.007 85);
   --popover-foreground: oklch(0.26 0.025 155);
-  --primary: oklch(0.41 0.078 155);
+  /* Forest green and gold are taken from the logo's pin and plane swoosh. */
+  --primary: oklch(0.4 0.095 142);
+  --gold: oklch(0.74 0.115 85);
   --primary-foreground: oklch(0.975 0.014 88);
-  --primary-deep: oklch(0.31 0.06 155);
+  --primary-deep: oklch(0.3 0.075 142);
   --secondary: oklch(0.925 0.016 82);
   --secondary-foreground: oklch(0.3 0.03 155);
   --muted: oklch(0.94 0.014 82);
@@ -117,7 +120,7 @@
   --destructive-foreground: oklch(0.98 0.01 85);
   --border: oklch(0.875 0.018 82);
   --input: oklch(0.82 0.02 82);
-  --ring: oklch(0.41 0.078 155);
+  --ring: oklch(0.4 0.095 142);
   --shadow-card: 0 1px 2px oklch(0.3 0.03 80 / 0.06), 0 8px 24px -12px oklch(0.3 0.03 80 / 0.18);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
@@ -216,6 +219,10 @@
 .sot-pin-pick > span {
   background: var(--demo);
   color: var(--demo-foreground);
+}
+.sot-pin-hazard > span {
+  background: var(--destructive);
+  color: var(--destructive-foreground);
 }
 .sot-pin-road > span {
   background: var(--card);

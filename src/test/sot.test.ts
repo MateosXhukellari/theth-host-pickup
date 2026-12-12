@@ -6,6 +6,8 @@ import {
   layersOf,
   nextOnRoute,
   planReserve,
+  quieterNearby,
+  type Report,
   priceStats,
   reportText,
   ticketState,
@@ -48,6 +50,12 @@ function draft(fields: Partial<Draft>): Draft {
     pick_type: null,
     note: null,
     best_time: null,
+    village_status: null,
+    free_beds: null,
+    hazard_type: null,
+    has_atm: null,
+    takes_cards: null,
+    takes_euro: null,
     ...fields,
   });
 }
@@ -253,5 +261,70 @@ describe("tourist view", () => {
     expect(reportText({ texts }, "he")).toMatchObject({ note: "Open", lang: "en", pending: true });
     expect(reportText({ texts: { sq: texts.sq } }, "de")).toMatchObject({ note: "E hapur", lang: "sq" });
     expect(reportText({ texts }, "en")).toMatchObject({ note: "Open", pending: false });
+  });
+});
+
+function village(town: Report["town"], status: Report["villageStatus"], beds: number): Report {
+  return {
+    id: town,
+    kind: "village",
+    town,
+    toTown: null,
+    role: "host",
+    roadName: null,
+    roadStatus: null,
+    priceItem: null,
+    amountLek: null,
+    place: null,
+    pickType: null,
+    lat: null,
+    lng: null,
+    villageStatus: status,
+    freeBeds: beds,
+    hazardType: null,
+    hasAtm: null,
+    takesCards: null,
+    takesEuro: null,
+    texts: {},
+    isDemo: true,
+    createdAt: SOON,
+    expiresAt: SOON,
+  };
+}
+
+describe("quiet neighbouring villages", () => {
+  const reports = [
+    village("theth", "full", 0),
+    village("boge", "quiet", 9),
+    village("razem", "quiet", 6),
+    village("valbone", "busy", 3),
+    village("nikc", "quiet", 0),
+    village("permet", "quiet", 15),
+  ];
+
+  it("suggests only nearby villages reported quiet with free beds, nearest first", () => {
+    expect(quieterNearby("theth", reports).map((option) => option.town)).toEqual(["boge", "razem"]);
+  });
+
+  it("suggests nothing for a quiet village or one without a report", () => {
+    expect(quieterNearby("boge", reports)).toEqual([]);
+    expect(quieterNearby("shkoder", reports)).toEqual([]);
+  });
+});
+
+describe("village, hazard and cash reports", () => {
+  it("asks for what a host did not say", () => {
+    const now = draftToForm(draft({ kind: "village", village_status: "full" }), "theth");
+    expect(now && missingFields(now)).toEqual(["beds", "note"]);
+    const hazard = draftToForm(draft({ kind: "hazard", note: "Dy dërrasa janë thyer" }), "theth");
+    expect(hazard && missingFields(hazard)).toEqual(["hazardType", "place"]);
+    const cash = draftToForm(draft({ kind: "cash", has_atm: false, takes_cards: false }), "theth");
+    expect(cash && missingFields(cash)).toEqual(["euro", "place", "amount"]);
+  });
+
+  it("drops a bed count the message never states", () => {
+    const read = groundDraft(draft({ kind: "village", free_beds: 4 }), "Fshati është qetë sonte");
+    expect(read.free_beds).toBeNull();
+    expect(groundDraft(draft({ kind: "village", free_beds: 4 }), "Kemi 4 shtretër").free_beds).toBe(4);
   });
 });

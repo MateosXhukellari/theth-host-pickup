@@ -413,7 +413,8 @@ export async function resetDemoRequests(passcode: string): Promise<ResetResult> 
     console.error("Demo reset failed", error.message);
     return { ok: false, message: "The demo could not be reset. Please try again." };
   }
-  const seeded = await supabaseAdmin.rpc("seed_sot_demo");
+  let seeded = await supabaseAdmin.rpc("seed_sot_demo");
+  if (!seeded.error) seeded = await supabaseAdmin.rpc("seed_sot_extras");
   if (seeded.error) {
     console.error("Demo reseed failed", seeded.error.message);
     return { ok: false, message: "The demo reports could not be put back. Please try again." };

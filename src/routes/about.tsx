@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, BadgeCheck, Bus, Mic } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { DemoBadge } from "@/components/mikpritesi/brand";
+import { BrandLogo, DemoBadge } from "@/components/mikpritesi/brand";
 import { ResetDemo } from "@/components/mikpritesi/reset-demo";
 
 const title = "About Mikpritësi — Albania, as it is today";
@@ -49,6 +49,7 @@ function About() {
       </Link>
 
       <section className="space-y-3">
+        <BrandLogo priority className="mx-auto w-56" />
         <p className="text-sm font-semibold tracking-wide text-primary uppercase">About Mikpritësi</p>
         <h1 className="text-3xl font-semibold">Albania, as it is today</h1>
         <p className="text-lg leading-relaxed text-muted-foreground">
