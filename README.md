@@ -28,13 +28,18 @@ Every item comes from a person on the ground, shows **who reported it (role), ho
 - **Ticket**: status, pin, time, fare, reporter role and an Albanian sentence to show the driver. If the driver cancels the departure, the ticket says so and suggests the next departure on the same route (or says there is no report of one).
 - **Roads**: open / slow / closed with the reporter's note; expire after 12 hours.
 - **Fair prices**: per town, median and range, number of reports and the latest date.
-- **Local picks**: place, why, best time, type (food, viewpoint, beach, hike); expire after 7 days.
+- **Local picks**: place, why, best time, type (food, viewpoint, beach, hike, and the hidden places: waterfall, cave, swimming spot, secret trail); expire after 7 days.
+- **Local makers**: a pick type for honey, cheese, raki, crafts and guides (demo data only).
+- **Village now**: one host-reported card per village: quiet / busy / full, free beds tonight, road and weather as locals see it; a coloured dot on the map and the town list. Expires after 12 hours.
+- **Quiet neighbouring villages**: Razëm, Bogë and Nikç are on the map. When a village is reported busy or full, its page suggests nearby villages that hosts report as quiet with free beds (never without such a report).
+- **Hazards**: broken bridge, flooded trail, water cut, shepherd dog, ice. Red pin, red alert on the town page and the home page, expires after 6 hours.
+- **Cash info**: ATM yes/no, cards yes/no, euro or lek only, the last ATM before the mountains, shown as "Bring cash: ~X ALL for N days".
 - **Ask locals**: answers only from current reports, each cited with its age. With no data: "No local report yet", and the question goes to the reporters; their answer appears live.
 - **Guesthouse pickup** (the original flow and three-step backup ladder, unchanged): Theth page → "Ask your guesthouse for a pickup".
 
 **Reporter (Albanian, big buttons)**
 - Posts by **voice note** or text, e.g. *"Nisem për Berat në 10:30 nga Sheshi Shqiponja, kam 6 vende, 600 lekë"*.
-- AI classifies it (departure / road / price / local pick) and fills a card. The reporter **checks, edits and confirms** before it is published. Missing or vague fields are listed as questions and block publishing.
+- AI classifies it (departure / road / price / local pick / village now / hazard / cash info) and fills a card. The reporter **checks, edits and confirms** before it is published. Missing or vague fields are listed as questions and block publishing.
 - Sees new reservations ("Prano" / "Refuzo"), can cancel a departure ("Anulo nisjen"), and answers tourists' open questions by voice or text.
 - "Bujtina në Theth" tab: the original host inbox.
 
@@ -69,27 +74,39 @@ Lovable Cloud database; anyone can read, all writes go through server functions.
 |---|---|
 | `departures` | route (`from_town`, `to_town`), `timing` (scheduled / when_full), `departs_at`, departure point and pin, `seats_total`, `seats_left`, `fare_lek`, `reporter_role`, `status` (active / cancelled), the original Albanian message |
 | `reservations` | `departure_id`, `seats`, `tourist_lang`, `status` (pending / accepted / declined / cancelled) |
-| `reports` | `kind` (road / price / pick), town(s), road name and status, price item and amount, place, pick type and pin, `texts` per language, `reporter_role`, `created_at`, `expires_at` |
+| `reports` | `kind` (road / price / pick / village / hazard / cash), town(s), road name and status, price item and amount, place, pick type and pin, village status and free beds, hazard type, ATM / cards / euro, `texts` per language, `reporter_role`, `created_at`, `expires_at` |
 | `questions` | tourist question, its Albanian translation, status, the Albanian answer and its translation, who answered |
 | `guesthouses`, `licensed_drivers`, `pickup_requests` | the original pickup flow |
 
-Towns are a fixed list in code (`src/lib/sot.ts`) with real, approximate centre coordinates: Tirana, Shkodër, Theth, Valbonë, Berat, Gjirokastër, Sarandë, Ksamil, Himarë, Përmet, Korçë, Durrës.
+Towns are a fixed list in code (`src/lib/sot.ts`) with real, approximate centre coordinates: Tirana, Shkodër, Theth, Valbonë, Berat, Gjirokastër, Sarandë, Ksamil, Himarë, Përmet, Korçë, Durrës, and the quiet villages Razëm, Bogë and Nikç.
 
 Seats: a reservation is planned from the seat count it read, and the database update only lands if that count is unchanged; the loser plans again and is refused. The database also refuses a negative seat count.
 
 ## What is demo data
 
-- **Everything a reporter would say is made up and marked "Demo data"**: 13 departures (relative to the time of the last reset), 8 road reports, 27 price reports, 15 local picks, 4 questions, the 5 Theth guesthouses and their hosts, and the licensed driver.
+- **Everything a reporter would say is made up and marked "Demo data"**: 13 departures (relative to the time of the last reset), 8 road reports, 27 price reports, 24 local picks (including hidden places and local makers), 8 village cards, 5 hazards, 7 cash cards, 4 questions, the 5 Theth guesthouses and their hosts, and the licensed driver.
 - **Town positions are real.** Departure points and pick pins are approximate and labelled **"Demo location"**; road lines simply join two town centres.
 - No real business names, no real people, no phone numbers.
 - There is no login: anyone with the link can use both sides.
+
+## The team's problem list: covered vs roadmap
+
+The grouping A–E below is Lovable's reading of the team's list; rename the groups to match your own.
+
+| | Problem | Covered now | Roadmap |
+|---|---|---|---|
+| A | **Getting there**: no timetable, last kilometres | Live furgon board, seat reservation, cancellation with next departure, road reports, guesthouse pickup with backup ladder | Grouping tourists from the same bus into shared cars; "Leaving today" ride-sharing and alternatives when a furgon is full or cancelled |
+| B | **Crowding and not knowing what it's like today** | Village now (quiet / busy / full, free beds), quiet neighbouring villages, hidden places | Guest profile the host sees before arrival (language, diet, kids, mobility, real arrival time, plans) |
+| C | **Safety** | Hazards with short expiry and red pins | Offline SOS screen (nearest clinic and distance, locals with a car or first aid, a pre-written Albanian message; it must not claim 112 works) |
+| D | **Money** | Fair prices (median and range), cash info per village | Payments where there is no ATM or card terminal |
+| E | **Hosts and the local economy** | Local makers, Albanian voice reporting with a confirm step, answering tourists' questions | Host "time saved this week" counter; selling host products after the season; trust signals for hosts |
 
 ## Running locally
 
 ```sh
 npm install
 npm run dev
-npm test         # vitest: 54 tests (extraction checks, last-seat race, prices, pickup ladder)
+npm test         # vitest: 58 tests (extraction checks, last-seat race, prices, quiet villages, pickup ladder)
 npm run lint
 ```
 
@@ -97,6 +114,6 @@ Server secret (Lovable → Project Settings → Secrets): `DEMO_RESET_PASSCODE`.
 
 ## Verified, and not verified
 
-Run in a browser by Lovable on 12 Dec: report by text → card → publish → appears live on a second screen; two browsers tapping for the last seat (one ticket, one refusal); driver accepts; driver cancels and the next departure is suggested; "pasdite" asked back; Hebrew texts right-to-left; Ask locals with a cited answer and with "No local report yet" → reporter answers → answer arrives live; a road report published and translated; the Theth pickup link; a voice note using a **synthetic** Albanian voice.
+Run in a browser by Lovable on 12 Dec: report by text → card → publish → appears live on a second screen; two browsers tapping for the last seat (one ticket, one refusal); driver accepts; driver cancels and the next departure is suggested; "pasdite" asked back; Hebrew texts right-to-left; Ask locals with a cited answer and with "No local report yet" → reporter answers → answer arrives live; a road report published and translated; a hazard published and shown live; a village report without a bed count asked back; village now, quieter villages and the cash card on the Theth page; the Theth pickup link; a voice note using a **synthetic** Albanian voice.
 
 Not verified: a real person speaking into a real phone; two physical phones; the 3D map on low-end phones; "Reset demo" (no passcode set yet); the Albanian interface text and the AI translations have not had a native read.

@@ -153,7 +153,7 @@ export const HAZARD_LABELS: Record<HazardType, { en: string; sq: string }> = {
   water: { en: "Water cut", sq: "Pa ujë" },
   dog: { en: "Shepherd dog", sq: "Qen stani" },
   ice: { en: "Ice", sq: "Akull" },
-  other: { en: "Hazard", sq: "Rrezik" },
+  other: { en: "Hazard", sq: "Rrezik tjetër" },
 };
 
 export const LAYERS = ["furgons", "roads", "prices", "picks"] as const;

@@ -108,7 +108,7 @@ function addRelief(map: MapLibreMap) {
     tiles: [TERRAIN_TILES],
     encoding: "terrarium" as const,
     tileSize: 256,
-    maxzoom: 13,
+    maxzoom: 12,
     attribution: "Terrain: Mapzen, AWS Open Data",
   };
   map.addSource("sot-terrain", dem);

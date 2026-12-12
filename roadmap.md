@@ -22,10 +22,9 @@
 - [x] P2 roads, fair prices
 - [x] P3 ask locals, local picks
 - [x] Tests, browser run of the demo story
-- [ ] New logo (pin mark in header + favicon, full logo on About and home): waits on the user uploading the file
 - [ ] DEMO_RESET_PASSCODE secret: waits on the user; needed to refresh departure times before the pitch
 - [ ] Not done: person on two real phones; native read of Albanian UI text
-- [ ] Logo: full logo on About + home hero, pin mark in header + favicon, gold accent
-- [ ] Quick wins: Village now, Hazards, Cash info, quiet neighbouring villages (Razëm, Bogë, Nikç), hidden places, local makers
-- [ ] Only if time allows (else README roadmap): guest profile, shared cars, ride-sharing alternatives, offline SOS, time-saved counter
-- [ ] README: team's problem list A–E, covered vs roadmap
+- [x] Logo: full logo on About + home hero, pin mark in header + favicon, gold accent
+- [x] Quick wins: Village now, Hazards, Cash info, quiet neighbouring villages (Razëm, Bogë, Nikç), hidden places, local makers
+- [ ] Not built, listed in the README roadmap: guest profile, shared cars, ride-sharing alternatives, offline SOS, time-saved counter (the user said: only if time allows)
+- [x] README: team's problem list A–E, covered vs roadmap
