@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   commitSeats,
   departureInstant,
+  handledThisWeek,
   layersOf,
   nextOnRoute,
   planReserve,
@@ -326,5 +327,32 @@ describe("village, hazard and cash reports", () => {
     const read = groundDraft(draft({ kind: "village", free_beds: 4 }), "Fshati është qetë sonte");
     expect(read.free_beds).toBeNull();
     expect(groundDraft(draft({ kind: "village", free_beds: 4 }), "Kemi 4 shtretër").free_beds).toBe(4);
+  });
+});
+
+const reservation = (status: "accepted" | "pending", createdAt: string) => ({
+  id: createdAt,
+  departureId: "a",
+  seats: 1,
+  touristLang: "en" as const,
+  status,
+  createdAt,
+});
+
+describe("host workload", () => {
+  it("counts only what was handled in the last 7 days", () => {
+    const handled = handledThisWeek(
+      {
+        reservations: [
+          reservation("accepted", "2026-12-11T10:00:00Z"),
+          reservation("accepted", "2026-12-01T10:00:00Z"),
+          reservation("pending", "2026-12-12T08:00:00Z"),
+        ],
+        questions: [],
+      },
+      ["2026-12-10T09:00:00Z", "2026-11-20T09:00:00Z"],
+      NOW,
+    );
+    expect(handled).toEqual({ reservations: 1, questions: 0, pickups: 1, minutes: 7 });
   });
 });

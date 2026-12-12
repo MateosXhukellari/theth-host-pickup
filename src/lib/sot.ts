@@ -551,3 +551,39 @@ export function quieterNearby(
   }
   return options.toSorted((a, b) => a.km - b.km).slice(0, 3);
 }
+
+/* ---------- host workload ---------- */
+
+/** Rough minutes a phone call or a walk to the bus stop would have taken. Shown as an estimate. */
+export const MINUTES_SAVED = { reservation: 2, question: 3, pickup: 5 } as const;
+export interface Handled {
+  reservations: number;
+  questions: number;
+  pickups: number;
+  minutes: number;
+}
+/** What reporters handled through the app in the last 7 days, and the estimated time it saved. */
+export function handledThisWeek(
+  data: Pick<SotData, "reservations" | "questions">,
+  confirmedPickupTimes: readonly string[],
+  nowMs: number,
+): Handled {
+  const since = nowMs - 7 * 24 * 3_600_000;
+  const recent = (iso: string | null) => iso !== null && Date.parse(iso) >= since;
+  const reservations = data.reservations.filter(
+    (item) => item.status === "accepted" && recent(item.createdAt),
+  ).length;
+  const questions = data.questions.filter(
+    (item) => item.status === "answered" && !item.isDemo && recent(item.answeredAt),
+  ).length;
+  const pickups = confirmedPickupTimes.filter((iso) => recent(iso)).length;
+  return {
+    reservations,
+    questions,
+    pickups,
+    minutes:
+      reservations * MINUTES_SAVED.reservation +
+      questions * MINUTES_SAVED.question +
+      pickups * MINUTES_SAVED.pickup,
+  };
+}

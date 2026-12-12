@@ -19,12 +19,15 @@ export function DepartureCard({
   lang,
   now,
   fresh,
+  alternative = null,
   onReserved,
 }: {
   departure: Departure;
   lang: TouristLang;
   now: number;
   fresh: boolean;
+  /** The next furgon on the same route, shown when this one is full or cancelled. */
+  alternative?: Departure | null;
   onReserved: (reservationId: string) => void;
 }) {
   const queryClient = useQueryClient();
@@ -96,6 +99,20 @@ export function DepartureCard({
             {" "}
             of {departure.seatsTotal}
           </span>
+        </p>
+      )}
+
+      {(cancelled || full) && (
+        <p className="rounded-xl bg-secondary p-3 text-base">
+          {alternative ? (
+            <>
+              <span className="font-semibold">Next on this route: </span>
+              {timingLabel(alternative.timing, alternative.departsAt)} from{" "}
+              <span lang="sq">{alternative.pointName}</span>, {alternative.seatsLeft} seats left.
+            </>
+          ) : (
+            "No local report yet of another furgon on this route today."
+          )}
         </p>
       )}
 

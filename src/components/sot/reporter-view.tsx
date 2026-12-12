@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, Loader2, Sparkles } from "lucide-react";
 import { useId, useState } from "react";
@@ -9,7 +9,16 @@ import { Button } from "@/components/ui/button";
 import { useNow } from "@/hooks/use-now";
 import { useReporterProfile } from "@/hooks/use-reporter-profile";
 import { appendTranscript, type Guesthouse } from "@/lib/pickup";
-import { ROLE_LABELS, roleSchema, TOWNS, townSchema, type SotData } from "@/lib/sot";
+import { inboxQuery } from "@/lib/pickup-queries";
+import {
+  handledThisWeek,
+  MINUTES_SAVED,
+  ROLE_LABELS,
+  roleSchema,
+  TOWNS,
+  townSchema,
+  type SotData,
+} from "@/lib/sot";
 import { KIND_LABELS_SQ, type PublishInput, type ReportForm } from "@/lib/sot-draft";
 import { extractLocalReport, publishLocalReport } from "@/lib/sot.functions";
 import { cn } from "@/lib/utils";
@@ -32,6 +41,13 @@ export function ReporterView({ data, guesthouses }: { data: SotData; guesthouses
   const [draft, setDraft] = useState<{ form: ReportForm; source: string } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [published, setPublished] = useState<string | null>(null);
+
+  const { data: inbox } = useQuery(inboxQuery);
+  const handled = handledThisWeek(
+    data,
+    (inbox ?? []).filter((item) => item.status === "confirmed").map((item) => item.createdAt),
+    now,
+  );
 
   const extract = useServerFn(extractLocalReport);
   const reading = useMutation({
@@ -223,6 +239,20 @@ export function ReporterView({ data, guesthouses }: { data: SotData; guesthouses
           </section>
 
           <OpenQuestions data={data} role={profile.role} now={now} />
+
+          <section aria-labelledby={`${id}-saved`} className="space-y-1 rounded-2xl border-2 border-gold bg-card p-4 shadow-card">
+            <h2 id={`${id}-saved`} className="text-xl font-semibold">
+              Kohë e kursyer këtë javë: rreth {handled.minutes} minuta
+            </h2>
+            <p className="text-base">
+              {handled.reservations} rezervime të pranuara · {handled.questions} pyetje me përgjigje ·{" "}
+              {handled.pickups} marrje mysafirësh të konfirmuara
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Vlerësim: {MINUTES_SAVED.reservation} minuta për rezervim, {MINUTES_SAVED.question} për
+              pyetje dhe {MINUTES_SAVED.pickup} për marrje, në vend të telefonatave.
+            </p>
+          </section>
           <DepartureList data={data} now={now} />
         </>
       )}

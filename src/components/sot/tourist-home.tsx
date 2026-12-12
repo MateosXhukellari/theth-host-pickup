@@ -19,6 +19,7 @@ import {
   LAYERS,
   latestOf,
   layersOf,
+  nextOnRoute,
   priceGroups,
   quieterNearby,
   toggleLayer,
@@ -348,6 +349,7 @@ export function TouristHome({
                   lang={lang}
                   now={now}
                   fresh={fresh.has(item.id)}
+                  alternative={nextOnRoute(departures, item, 1, now)}
                   onReserved={(id) => go({ ticket: id })}
                 />
               ))}

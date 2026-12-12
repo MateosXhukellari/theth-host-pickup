@@ -91,22 +91,32 @@ Seats: a reservation is planned from the seat count it read, and the database up
 
 ## The team's problem list: covered vs roadmap
 
-The grouping A–E below is Lovable's reading of the team's list; rename the groups to match your own.
+Letters as in the team's list. The list names no item under E, so the roadmap-only ideas are grouped there.
 
-| | Problem | Covered now | Roadmap |
-|---|---|---|---|
-| A | **Getting there**: no timetable, last kilometres | Live furgon board, seat reservation, cancellation with next departure, road reports, guesthouse pickup with backup ladder | Grouping tourists from the same bus into shared cars; "Leaving today" ride-sharing and alternatives when a furgon is full or cancelled |
-| B | **Crowding and not knowing what it's like today** | Village now (quiet / busy / full, free beds), quiet neighbouring villages, hidden places | Guest profile the host sees before arrival (language, diet, kids, mobility, real arrival time, plans) |
-| C | **Safety** | Hazards with short expiry and red pins | Offline SOS screen (nearest clinic and distance, locals with a car or first aid, a pre-written Albanian message; it must not claim 112 works) |
-| D | **Money** | Fair prices (median and range), cash info per village | Payments where there is no ATM or card terminal |
-| E | **Hosts and the local economy** | Local makers, Albanian voice reporting with a confirm step, answering tourists' questions | Host "time saved this week" counter; selling host products after the season; trust signals for hosts |
+| | Problem | Status |
+|---|---|---|
+| A | Live village status ("Village now": quiet / busy / full, free beds, road and weather) | **Covered** |
+| A | Cash and money info ("Bring cash: ~X ALL for N days", ATM, cards, euro, last ATM) | **Covered** |
+| A | Host knows who is coming (guest profile before arrival) | Roadmap |
+| B | Coordinated pickups (tourists from one bus grouped into shared cars) | Roadmap; today each guest asks their own host, with the three-step backup ladder |
+| C | Hazards only locals know (bridge, flood, water cut, dog, ice) | **Covered** |
+| C | Spread tourists to quiet neighbouring villages (Razëm, Bogë, Nikç) | **Covered** |
+| C | Hidden places (waterfall, cave, swimming spot, secret trail) | **Covered** |
+| C | Local economy (local makers: honey, cheese, raki, crafts, guides) | **Covered**, demo data only |
+| C | Emergency without signal (offline SOS screen; must not claim 112 works) | Roadmap |
+| C | Host's hidden workload ("time saved this week") | **Covered** as an estimate on the reporter view |
+| D | Leaving: alternatives when a furgon is full or cancelled | **Covered** (next departure on the same route, or "no report") |
+| D | Leaving: "Leaving today" ride-sharing between tourists | Roadmap |
+| E | In-app payments without ATM or card terminal | Roadmap |
+| E | Selling host products after the season; inviting friends next year | Roadmap |
+| E | Tourist reputation and trust signals for hosts | Roadmap |
 
 ## Running locally
 
 ```sh
 npm install
 npm run dev
-npm test         # vitest: 58 tests (extraction checks, last-seat race, prices, quiet villages, pickup ladder)
+npm test         # vitest: 59 tests (extraction checks, last-seat race, prices, quiet villages, pickup ladder)
 npm run lint
 ```
 
