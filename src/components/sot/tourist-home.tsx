@@ -99,7 +99,7 @@ export function TouristHome({
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["sot"] }),
   });
   const untranslated = reports
-    .filter((item) => item.kind !== "price" && item.kind !== "cash" && item.texts[lang] === undefined)
+    .filter((item) => item.kind !== "price" && item.kind !== "cash" && item.kind !== "helper" && item.texts[lang] === undefined)
     .map((item) => item.id)
     .join("|");
   const asked = useRef("");

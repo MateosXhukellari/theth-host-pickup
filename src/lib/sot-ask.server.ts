@@ -67,7 +67,7 @@ export async function fillTranslations(lang: TouristLang): Promise<{ ok: boolean
   const { data, error } = await publicClient()
     .from("reports")
     .select("id, texts")
-    .in("kind", ["road", "pick", "village", "hazard"])
+    .in("kind", ["road", "pick", "village", "hazard", "signal"])
     .gt("expires_at", new Date().toISOString())
     .limit(300);
   if (error) throw new Error(error.message);

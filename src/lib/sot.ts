@@ -206,7 +206,16 @@ export interface Reservation {
 }
 export const textsSchema = z.record(z.string(), z.object({ note: z.string(), extra: z.string() }));
 export type ReportTexts = z.infer<typeof textsSchema>;
-export const storedKindSchema = z.enum(["road", "price", "pick", "village", "hazard", "cash"]);
+export const storedKindSchema = z.enum([
+  "road",
+  "price",
+  "pick",
+  "village",
+  "hazard",
+  "cash",
+  "helper",
+  "signal",
+]);
 export type ReportKindStored = z.infer<typeof storedKindSchema>;
 export interface Report {
   id: string;
@@ -228,6 +237,10 @@ export interface Report {
   hasAtm: boolean | null;
   takesCards: boolean | null;
   takesEuro: boolean | null;
+  /** A local who can help in an emergency: has a car, a 4x4, first-aid skills. */
+  helpCar: boolean | null;
+  helpOffroad: boolean | null;
+  helpFirstAid: boolean | null;
   texts: ReportTexts;
   isDemo: boolean;
   createdAt: string;

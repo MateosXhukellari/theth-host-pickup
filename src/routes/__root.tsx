@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { SiteFooter, SiteHeader } from "../components/mikpritesi/site-chrome";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { registerOfflineSupport } from "../lib/register-sw";
 
 function NotFoundComponent() {
   return (
@@ -134,6 +135,9 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => {
+    void registerOfflineSupport();
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

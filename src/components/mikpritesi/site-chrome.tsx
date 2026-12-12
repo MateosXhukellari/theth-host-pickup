@@ -1,5 +1,5 @@
 import { Link, useLocation, useSearch } from "@tanstack/react-router";
-import { Columns2 } from "lucide-react";
+import { Columns2, Siren } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -56,6 +56,13 @@ export function SiteHeader() {
         >
           <Columns2 className="size-4" aria-hidden="true" />
           {demo.active ? "Exit demo mode" : "Demo mode"}
+        </Link>
+        <Link
+          to="/sos"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-destructive px-4 text-sm font-bold text-destructive-foreground hover:bg-destructive/90 focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          <Siren className="size-4" aria-hidden="true" />
+          SOS
         </Link>
         <Link
           to="/about"

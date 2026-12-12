@@ -286,6 +286,9 @@ function village(town: Report["town"], status: Report["villageStatus"], beds: nu
     hasAtm: null,
     takesCards: null,
     takesEuro: null,
+    helpCar: null,
+    helpOffroad: null,
+    helpFirstAid: null,
     texts: {},
     isDemo: true,
     createdAt: SOON,
@@ -354,5 +357,38 @@ describe("host workload", () => {
       NOW,
     );
     expect(handled).toEqual({ reservations: 1, questions: 0, pickups: 1, minutes: 7 });
+  });
+});
+
+function helper(town: Report["town"], expiresAt: string): Report {
+  return {
+    ...village(town, null, 0),
+    id: `${town}-${expiresAt}`,
+    kind: "helper",
+    helpCar: true,
+    helpOffroad: town === "theth",
+    helpFirstAid: false,
+    expiresAt,
+  };
+}
+
+describe("SOS", () => {
+  it("writes the Albanian message from the tourist's choices, with its meaning", async () => {
+    const { sosMessage, smsLink, sosReports } = await import("@/lib/sos");
+    const message = sosMessage({ injury: "leg", place: "trail", people: 3, town: "theth" });
+    expect(message.sq).toBe(
+      "NDIHMË! Një person nuk mund të ecë. Ndodhemi në shteg, mbi fshat, në zonën e Theth. Gjithsej: 3 persona. Ju lutem na ndihmoni: thirrni mjekun ose na çoni me makinë.",
+    );
+    expect(message.en).toContain("One person cannot walk. We are on the trail above the village, in the Theth area. In total: 3 people.");
+    expect(sosMessage({ injury: "lost", place: "here", people: 4, town: "boge" }).sq).toContain("4 ose më shumë persona");
+    expect(smsLink("NDIHMË! Urë")).toBe("sms:?&body=NDIHM%C3%8B!%20Ur%C3%AB");
+
+    // Only unexpired reports from the same village count.
+    const found = sosReports(
+      [helper("theth", "2026-12-12T20:00:00Z"), helper("theth", "2026-12-12T08:00:00Z"), helper("boge", "2026-12-12T20:00:00Z")],
+      "theth",
+      NOW,
+    );
+    expect(found).toMatchObject({ withCar: 1, withOffroad: 1, withFirstAid: 0, signal: null });
   });
 });

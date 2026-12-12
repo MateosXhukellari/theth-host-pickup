@@ -8,11 +8,39 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+  },
+  vite: {
+    plugins: [
+      // Offline support (the SOS page must open with no signal). Registered only by
+      // src/lib/register-sw.ts, never in dev or the Lovable preview.
+      VitePWA({
+        registerType: "autoUpdate",
+        injectRegister: null,
+        devOptions: { enabled: false },
+        outDir: "dist/client",
+        filename: "sw.js",
+        manifest: false,
+        workbox: {
+          navigateFallback: null,
+          globPatterns: ["**/*.{js,css,png,svg,webp,woff2}"],
+          runtimeCaching: [
+            {
+              urlPattern: ({ request, url }) =>
+                request.mode === "navigate" && !url.pathname.startsWith("/~oauth"),
+              handler: "NetworkFirst",
+              // With no signal, a page opens from its saved copy whatever its query string says.
+              options: { networkTimeoutSeconds: 4, matchOptions: { ignoreSearch: true } },
+            },
+          ],
+        },
+      }),
+    ],
   },
 });

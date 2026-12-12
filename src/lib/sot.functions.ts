@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { touristLangSchema } from "./pickup";
+import { helpInputSchema } from "./sos";
 import { decideInputSchema, reserveInputSchema } from "./sot";
 import { answerInputSchema, askInputSchema } from "./sot-ask";
 import { answerQuestion, askLocals, fillTranslations } from "./sot-ask.server";
@@ -12,6 +13,7 @@ import {
   cancelReservation,
   decideReservation,
   extractReport,
+  publishHelp,
   publishReport,
   reserveSeats,
 } from "./sot.server";
@@ -55,3 +57,7 @@ export const askLocalPeople = createServerFn({ method: "POST" })
 export const answerLocalQuestion = createServerFn({ method: "POST" })
   .inputValidator((data) => answerInputSchema.parse(data))
   .handler(async ({ data }) => answerQuestion(data));
+
+export const offerHelp = createServerFn({ method: "POST" })
+  .inputValidator((data) => helpInputSchema.parse(data))
+  .handler(async ({ data }) => publishHelp(data));

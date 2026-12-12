@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { z } from "zod";
 
 import { DemoStage } from "@/components/mikpritesi/demo-stage";
@@ -14,6 +15,7 @@ import {
   pickupRequestQuery,
 } from "@/lib/pickup-queries";
 import { viewOf } from "@/lib/pickup";
+import { saveSosSnapshot } from "@/lib/sos";
 import { sotQuery } from "@/lib/sot-queries";
 
 const searchSchema = z.object({
@@ -76,6 +78,10 @@ function Index() {
   const { data: guesthouses } = useSuspenseQuery(guesthousesQuery);
   const { data } = useSuspenseQuery(sotQuery);
   useSotRealtime();
+  // The SOS page works offline from this copy of the latest local reports.
+  useEffect(() => {
+    saveSosSnapshot(data);
+  }, [data]);
   const mode = viewOf(search.view);
 
   const tourist = (

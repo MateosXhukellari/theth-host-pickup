@@ -24,6 +24,7 @@ import { extractLocalReport, publishLocalReport } from "@/lib/sot.functions";
 import { cn } from "@/lib/utils";
 
 import { DraftForm } from "./draft-form";
+import { HelpForm } from "./help-form";
 import { DepartureList, OpenQuestions, ReservationInbox } from "./reporter-lists";
 
 const SAMPLE = "Nisem për Berat në 10:30 nga Sheshi Shqiponja, kam 6 vende, 600 lekë";
@@ -239,6 +240,8 @@ export function ReporterView({ data, guesthouses }: { data: SotData; guesthouses
           </section>
 
           <OpenQuestions data={data} role={profile.role} now={now} />
+
+          <HelpForm profile={profile} />
 
           <section aria-labelledby={`${id}-saved`} className="space-y-1 rounded-2xl border-2 border-gold bg-card p-4 shadow-card">
             <h2 id={`${id}-saved`} className="text-xl font-semibold">

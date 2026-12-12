@@ -23,6 +23,7 @@ import {
   type SotResult,
   type TownSlug,
 } from "./sot";
+import type { HelpInput } from "./sos";
 import { failureSq } from "./sot-data.server";
 import {
   draftSchema,
@@ -355,3 +356,40 @@ export async function cancelDeparture(id: string): Promise<SotResult> {
   return data ? { ok: true, id: data.id } : { ok: false, message: "Kjo nisje është anuluar tashmë." };
 }
 
+
+/* ---------- emergency help ---------- */
+
+/** A local marks what they can help with in an emergency (24 h), and where the phone has signal (7 days). */
+export async function publishHelp(input: HelpInput): Promise<SotResult> {
+  const now = Date.now();
+  const rows = [];
+  if (input.car || input.offroad || input.firstAid) {
+    rows.push({
+      kind: "helper",
+      town: input.town,
+      reporter_role: input.role,
+      help_car: input.car || input.offroad,
+      help_offroad: input.offroad,
+      help_first_aid: input.firstAid,
+      source_sq: "",
+      expires_at: new Date(now + 24 * 3_600_000).toISOString(),
+    });
+  }
+  if (input.signalPlace.length >= 3) {
+    rows.push({
+      kind: "signal",
+      town: input.town,
+      reporter_role: input.role,
+      place: input.signalPlace,
+      texts: { sq: { note: `Ka sinjal telefoni: ${input.signalPlace}`, extra: "" } },
+      source_sq: input.signalPlace,
+      expires_at: new Date(now + 7 * 24 * 3_600_000).toISOString(),
+    });
+  }
+  const { data, error } = await supabaseAdmin.from("reports").insert(rows).select("id");
+  if (error) {
+    console.error("Help offer was not saved", error.message);
+    return { ok: false, message: "Nuk u ruajt. Provoni përsëri." };
+  }
+  return { ok: true, id: data[0]?.id ?? "" };
+}
