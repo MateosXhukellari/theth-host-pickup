@@ -78,35 +78,44 @@ export type Database = {
       guesthouses: {
         Row: {
           backup_guesthouse_id: string | null
+          car_seats: number | null
           created_at: string
           distance_km: number
           host_name: string
           id: string
           name: string
+          road: string
           sort_order: number
+          village: string
           walking_hint: string
           walking_minutes: number
         }
         ComputedFields: never
         Insert: {
           backup_guesthouse_id?: string | null
+          car_seats?: number | null
           created_at?: string
           distance_km: number
           host_name: string
           id?: string
           name: string
+          road?: string
           sort_order?: number
+          village?: string
           walking_hint: string
           walking_minutes: number
         }
         Update: {
           backup_guesthouse_id?: string | null
+          car_seats?: number | null
           created_at?: string
           distance_km?: number
           host_name?: string
           id?: string
           name?: string
+          road?: string
           sort_order?: number
+          village?: string
           walking_hint?: string
           walking_minutes?: number
         }
@@ -126,6 +135,7 @@ export type Database = {
           id: string
           name: string
           price_lek: number
+          seats: number
           sort_order: number
           vehicle: string
         }
@@ -135,6 +145,7 @@ export type Database = {
           id?: string
           name: string
           price_lek: number
+          seats?: number
           sort_order?: number
           vehicle: string
         }
@@ -143,6 +154,7 @@ export type Database = {
           id?: string
           name?: string
           price_lek?: number
+          seats?: number
           sort_order?: number
           vehicle?: string
         }
@@ -156,6 +168,7 @@ export type Database = {
           created_at: string
           guesthouse_id: string
           id: string
+          is_demo_bus: boolean
           luggage: string
           meeting_point: string | null
           note: string
@@ -169,6 +182,7 @@ export type Database = {
           reply_sq: string | null
           request_en: string
           request_sq: string
+          shared_car_id: string | null
           status: string
           tier: number
           tier_history: NonNullable<Json>
@@ -183,6 +197,7 @@ export type Database = {
           created_at?: string
           guesthouse_id: string
           id?: string
+          is_demo_bus?: boolean
           luggage: string
           meeting_point?: string | null
           note?: string
@@ -196,6 +211,7 @@ export type Database = {
           reply_sq?: string | null
           request_en: string
           request_sq: string
+          shared_car_id?: string | null
           status?: string
           tier?: number
           tier_history?: NonNullable<Json>
@@ -209,6 +225,7 @@ export type Database = {
           created_at?: string
           guesthouse_id?: string
           id?: string
+          is_demo_bus?: boolean
           luggage?: string
           meeting_point?: string | null
           note?: string
@@ -222,6 +239,7 @@ export type Database = {
           reply_sq?: string | null
           request_en?: string
           request_sq?: string
+          shared_car_id?: string | null
           status?: string
           tier?: number
           tier_history?: NonNullable<Json>
@@ -234,6 +252,13 @@ export type Database = {
             columns: ["guesthouse_id"]
             isOneToOne: false
             referencedRelation: "guesthouses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pickup_requests_shared_car_id_fkey"
+            columns: ["shared_car_id"]
+            isOneToOne: false
+            referencedRelation: "shared_cars"
             referencedColumns: ["id"]
           },
         ]
@@ -289,6 +314,9 @@ export type Database = {
           free_beds: number | null
           has_atm: boolean | null
           hazard_type: string | null
+          help_car: boolean | null
+          help_first_aid: boolean | null
+          help_offroad: boolean | null
           id: string
           is_demo: boolean
           kind: string
@@ -316,6 +344,9 @@ export type Database = {
           free_beds?: number | null
           has_atm?: boolean | null
           hazard_type?: string | null
+          help_car?: boolean | null
+          help_first_aid?: boolean | null
+          help_offroad?: boolean | null
           id?: string
           is_demo?: boolean
           kind: string
@@ -342,6 +373,9 @@ export type Database = {
           free_beds?: number | null
           has_atm?: boolean | null
           hazard_type?: string | null
+          help_car?: boolean | null
+          help_first_aid?: boolean | null
+          help_offroad?: boolean | null
           id?: string
           is_demo?: boolean
           kind?: string
@@ -402,6 +436,66 @@ export type Database = {
           },
         ]
       }
+      shared_cars: {
+        Row: {
+          bus_at: string
+          bus_key: string
+          claim_option: string | null
+          claimed_at: string | null
+          claimed_by: string | null
+          claimed_name: string | null
+          created_at: string
+          id: string
+          price_lek: number | null
+          released_at: string | null
+          seq: number
+          status: string
+          stop: string
+          vehicle: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          bus_at: string
+          bus_key: string
+          claim_option?: string | null
+          claimed_at?: string | null
+          claimed_by?: string | null
+          claimed_name?: string | null
+          created_at?: string
+          id?: string
+          price_lek?: number | null
+          released_at?: string | null
+          seq: number
+          status?: string
+          stop: string
+          vehicle?: string | null
+        }
+        Update: {
+          bus_at?: string
+          bus_key?: string
+          claim_option?: string | null
+          claimed_at?: string | null
+          claimed_by?: string | null
+          claimed_name?: string | null
+          created_at?: string
+          id?: string
+          price_lek?: number | null
+          released_at?: string | null
+          seq?: number
+          status?: string
+          stop?: string
+          vehicle?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shared_cars_claimed_by_fkey"
+            columns: ["claimed_by"]
+            isOneToOne: false
+            referencedRelation: "guesthouses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -411,6 +505,7 @@ export type Database = {
         Args: { p_id: string; p_lang: string; p_texts: Json }
         Returns: undefined
       }
+      seed_sos_demo: { Args: Record<PropertyKey, never>; Returns: undefined }
       seed_sot_demo: { Args: Record<PropertyKey, never>; Returns: undefined }
       seed_sot_extras: { Args: Record<PropertyKey, never>; Returns: undefined }
     }

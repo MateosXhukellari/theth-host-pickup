@@ -28,6 +28,7 @@ import {
 
 import { DemoBadge } from "./brand";
 import { CancelPickup } from "./cancel-pickup";
+import { SharedCarCard, useSharedSeat } from "./shared-cars";
 import { Timeline } from "./timeline";
 import { WaitingCard, WalkingRoute } from "./waiting-card";
 import { ARRIVAL_CLASS, useArrivals } from "@/hooks/use-arrivals";
@@ -269,6 +270,8 @@ export function StatusScreen({ requestId, onReset }: { requestId: string; onRese
   // The host's answer landing (confirmed or declined) is highlighted for a moment.
   // Whatever the other side just did is highlighted for a moment: an answer, a move to the
   // next option, or the honest "unconfirmed" ending. The tourist's own cancel is not.
+  const seat = useSharedSeat(request);
+  const shared = seat !== null && request?.status === "confirmed" && seat.car.status === "claimed";
   const stage = request ? `${request.status}:${request.tier}` : "";
   const landed = useArrivals(request ? [stage] : []);
   const pulse = request !== null && request.status !== "cancelled" && landed.has(stage);
@@ -295,8 +298,11 @@ export function StatusScreen({ requestId, onReset }: { requestId: string; onRese
   return (
     <div ref={top} className="space-y-5" aria-live="polite">
       <div className={cn("space-y-5 rounded-2xl", pulse && ARRIVAL_CLASS)}>
+        {seat && (request.status === "waiting" || shared) && (
+          <SharedCarCard request={request} seat={seat} />
+        )}
         {request.status === "waiting" && <WaitingCard request={request} />}
-        {request.status === "confirmed" && <ConfirmationCard request={request} />}
+        {request.status === "confirmed" && !shared && <ConfirmationCard request={request} />}
         {request.status === "declined" && <FallbackCard request={request} />}
         {request.status === "unconfirmed" && <UnconfirmedCard request={request} />}
       </div>

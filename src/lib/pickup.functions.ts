@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+import { afterDemoReset, replanQuietly } from "./shared-cars.server";
 import { cancelPickupRequest, replyToPickupRequest, withdrawPickupRequest } from "./ladder.server";
 import {
   createRequestSchema,
@@ -31,19 +32,39 @@ export const getInbox = createServerFn({ method: "GET" }).handler(async () => fe
 
 export const askHost = createServerFn({ method: "POST" })
   .inputValidator((data) => createRequestSchema.parse(data))
-  .handler(async ({ data }) => createPickupRequest(data));
+  .handler(async ({ data }) => {
+    const result = await createPickupRequest(data);
+    // The shared-car plan follows every change to a request.
+    await replanQuietly();
+    return result;
+  });
 
 export const sendHostReply = createServerFn({ method: "POST" })
   .inputValidator((data) => replySchema.parse(data))
-  .handler(async ({ data }) => replyToPickupRequest(data));
+  .handler(async ({ data }) => {
+    const result = await replyToPickupRequest(data);
+    // The shared-car plan follows every change to a request.
+    await replanQuietly();
+    return result;
+  });
 
 export const cancelPickup = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({ id: z.uuid() }).parse(data))
-  .handler(async ({ data }) => cancelPickupRequest(data.id));
+  .handler(async ({ data }) => {
+    const result = await cancelPickupRequest(data.id);
+    // The shared-car plan follows every change to a request.
+    await replanQuietly();
+    return result;
+  });
 
 export const withdrawPickup = createServerFn({ method: "POST" })
   .inputValidator((data) => withdrawSchema.parse(data))
-  .handler(async ({ data }) => withdrawPickupRequest(data));
+  .handler(async ({ data }) => {
+    const result = await withdrawPickupRequest(data);
+    // The shared-car plan follows every change to a request.
+    await replanQuietly();
+    return result;
+  });
 
 export const sendReminder = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({ id: z.uuid() }).parse(data))
@@ -51,7 +72,11 @@ export const sendReminder = createServerFn({ method: "POST" })
 
 export const resetDemo = createServerFn({ method: "POST" })
   .inputValidator((data) => resetSchema.parse(data))
-  .handler(async ({ data }) => resetDemoRequests(data.passcode));
+  .handler(async ({ data }) => {
+    const result = await resetDemoRequests(data.passcode);
+    if (result.ok) await afterDemoReset();
+    return result;
+  });
 
 export const transcribeVoice = createServerFn({ method: "POST" })
   .inputValidator((data) => {

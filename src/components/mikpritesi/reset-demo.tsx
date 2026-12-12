@@ -43,6 +43,7 @@ export function ResetDemo({ variant }: { variant: "button" | "link" }) {
         queryClient.invalidateQueries({ queryKey: ["pickup-inbox"] }),
         queryClient.invalidateQueries({ queryKey: ["sot"] }),
         queryClient.invalidateQueries({ queryKey: ["pickup-request"] }),
+        queryClient.invalidateQueries({ queryKey: ["shared-cars"] }),
       ]);
     },
     onError: () => setProblem("The demo could not be reset. Please try again."),

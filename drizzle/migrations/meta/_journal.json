@@ -15,6 +15,13 @@
       "when": 1797078913937,
       "tag": "0001_add_village_hazard_cash_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797080602453,
+      "tag": "0002_shared_cars_and_sos",
+      "breakpoints": true
     }
   ]
 }

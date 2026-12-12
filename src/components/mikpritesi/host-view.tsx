@@ -37,6 +37,7 @@ import { cn } from "@/lib/utils";
 
 import { DemoBadge } from "./brand";
 import { hostArrivalPoint, ReplyForm } from "./reply-form";
+import { SharedCarsPlan } from "./shared-cars";
 import { WithdrawPickup } from "./withdraw-pickup";
 
 function CancelledNotice({ request }: { request: PickupRequest }) {
@@ -284,6 +285,8 @@ export function HostView({ guesthouses }: { guesthouses: Guesthouse[] }) {
           ))}
         </div>
       </div>
+
+      <SharedCarsPlan inbox={inbox} guesthouses={guesthouses} />
 
       <section aria-labelledby="waiting-requests" className="space-y-3">
         <h2 id="waiting-requests" className="text-2xl font-semibold">
